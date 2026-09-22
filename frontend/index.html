@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GeoAI Flood Susceptibility | Lakhimpur–Dhemaji</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+  <style>
+    :root{--ink:#102a3b;--ink-2:#254355;--teal:#127267;--teal-pale:#dceee9;--river:#3976b9;--paper:#f5f5ef;--card:#fffefa;--line:#d7ded9;--muted:#66777a;--amber:#d38a30;--high:#bb4b3b;--shadow:0 12px 30px #17384513}
+    *{box-sizing:border-box} html,body{height:100%;margin:0} body{font-family:"DM Sans",sans-serif;background:var(--paper);color:var(--ink)}
+    .app{min-height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr)}
+    aside{background:var(--ink);color:#fff;padding:27px 20px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:20}
+    .brand-mark{width:35px;height:35px;border:1px solid #78c2b7;border-radius:50%;display:grid;place-items:center;color:#9ee3d8;font-family:Georgia;font-size:19px;margin-bottom:18px}.brand h1{font:700 20px/1.17 "Source Serif 4",Georgia,serif;margin:0}.brand p{font-size:11.5px;color:#a8c1c5;margin:8px 0 31px;line-height:1.45}
+    nav{display:grid;gap:5px} .nav-btn{border:0;background:transparent;color:#b9cbd0;text-align:left;padding:11px 12px;border-radius:7px;font:500 13px "DM Sans";cursor:pointer;display:flex;gap:10px;align-items:center}.nav-btn:hover{color:#fff;background:#ffffff12}.nav-btn.active{color:#fff;background:#ffffff18;box-shadow:inset 3px 0 #62c6b8}.nav-num{font-size:10px;color:#78c2b7;width:14px}
+    .progress{margin-top:22px;border-top:1px solid #ffffff24;padding-top:16px}.progress-label{font-size:10.5px;color:#8fa8ad;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}.progress-row{display:flex;align-items:center;gap:9px;font-size:11.5px;color:#b9cbd0;padding:4px 0}.progress-dot{width:7px;height:7px;border-radius:50%;background:#3a5560;flex:0 0 auto}.progress-dot.live{background:#62c6b8;box-shadow:0 0 0 3px #62c6b830}
+    .side-foot{margin-top:auto;border-top:1px solid #ffffff24;padding-top:16px;color:#9ab1b7;font-size:10.5px;line-height:1.55}
+    main{min-width:0}.screen{display:none;min-height:100vh;padding:clamp(24px,4vw,56px)}.screen.active{display:block}.eyebrow{color:var(--teal);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;margin:0 0 10px}.screen h2{font:700 clamp(29px,4vw,46px)/1.1 "Source Serif 4",Georgia,serif;margin:0}.intro{max-width:650px;color:var(--muted);line-height:1.65;margin:14px 0 28px;font-size:14px}
+    .home{background:linear-gradient(130deg,#f5f5ef 40%,#e1eee9)}.hero{max-width:760px;padding-top:8vh}.hero h2{font-size:clamp(37px,5vw,62px);max-width:730px}.hero .intro{font-size:16px}.stats{display:grid;grid-template-columns:repeat(3,minmax(130px,1fr));gap:12px;max-width:720px;margin-top:34px}.stat{background:#ffffffa8;border:1px solid #ffffff;padding:17px;border-radius:10px;box-shadow:var(--shadow)}.stat strong{font:700 26px "Source Serif 4";display:block;color:var(--teal)}.stat span{font-size:11px;color:var(--muted);line-height:1.4;display:block;margin-top:4px}.method-note{margin-top:32px;max-width:720px;border-left:3px solid var(--amber);padding:10px 14px;color:#536568;font-size:12px;line-height:1.6}
+    .btn-primary{margin-top:28px;background:var(--ink);color:#fff;border:0;padding:13px 20px;border-radius:8px;font:600 13px "DM Sans";cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:var(--shadow)}.btn-primary:hover{background:var(--ink-2)}.btn-primary svg{width:14px;height:14px}
+    .map-screen{padding:0;display:grid;grid-template-rows:auto 1fr;height:100vh;overflow:hidden}.map-top{background:var(--paper);padding:22px clamp(22px,3vw,40px) 16px;border-bottom:1px solid var(--line);z-index:2}.map-title-line{display:flex;justify-content:space-between;gap:20px;align-items:end}.map-title-line h2{font-size:31px}.status-chip{font-size:11px;padding:7px 10px;border-radius:20px;background:var(--teal-pale);color:#176158;white-space:nowrap}.layer-tabs{display:flex;gap:7px;margin-top:19px;overflow:auto;padding-bottom:2px}.layer-tab{appearance:none;background:transparent;border:1px solid transparent;padding:9px 12px;color:var(--muted);font:600 12px "DM Sans";cursor:pointer;border-radius:6px;white-space:nowrap}.layer-tab.active{background:#fff;color:var(--ink);border-color:var(--line);box-shadow:0 2px 6px #142f3610}.map-layout{position:relative;min-height:0}.map{height:100%;width:100%}.map-panel{position:absolute;z-index:500;top:18px;left:18px;width:260px;background:#fffefcf2;border:1px solid #fff;border-radius:10px;padding:16px;box-shadow:var(--shadow);max-height:calc(100% - 70px);overflow:auto}.map-panel h3{font:700 18px "Source Serif 4";margin:0 0 4px}.map-panel p{font-size:11.5px;line-height:1.5;color:var(--muted);margin:0 0 15px}.legend{border-top:1px solid var(--line);padding-top:11px}.legend-row{display:flex;gap:8px;align-items:center;font-size:10.5px;margin:6px 0;color:#41575b}.swatch{width:11px;height:11px;border-radius:2px}
+    .control{border-top:1px solid var(--line);margin-top:13px;padding-top:12px}.control label{font-size:11px;font-weight:600;display:flex;justify-content:space-between;margin-bottom:5px}.control input[type=range]{width:100%;accent-color:var(--teal)}
+    .opacity-row{display:flex;align-items:center;gap:8px}.opacity-row input{flex:1}
+    .btn-row{display:flex;gap:6px;margin-top:10px}.btn-ghost{flex:1;background:#eef2ee;border:1px solid var(--line);color:var(--ink-2);font:600 11px "DM Sans";padding:7px 8px;border-radius:6px;cursor:pointer}.btn-ghost:hover{background:#e3e9e2}.btn-ghost:disabled{opacity:.4;cursor:not-allowed}
+    .play-row{display:flex;align-items:center;gap:8px;margin-top:2px}.play-btn{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;display:grid;place-items:center;flex:0 0 auto}.play-btn:hover{background:#f1f4f0}.play-btn svg{width:11px;height:11px}
+    .rain-note{font-size:10.5px;color:#8b5b21;background:#fff4d6;padding:7px 8px;border-radius:5px;margin-top:9px;line-height:1.4}
+    .map-empty{font-size:11px;color:#8b5b21;background:#fff4d6;padding:9px;border-radius:6px;line-height:1.45}.map-hint{position:absolute;right:16px;bottom:20px;z-index:500;background:#102a3bdd;color:#fff;padding:9px 11px;border-radius:6px;font-size:11px}.leaflet-control-attribution{font-size:9px!important}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:1050px}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;box-shadow:0 3px 10px #17384508}.card h3{font:700 20px "Source Serif 4";margin:0 0 12px}.card p{font-size:12.5px;color:var(--muted);line-height:1.6}.pending{background:#fff7e4;border:1px solid #f0d9a6;color:#7c5a20;padding:10px 11px;border-radius:6px;font-size:11.5px;line-height:1.5}.metrics{width:100%;border-collapse:collapse;font-size:12px}.metrics th{font-weight:600;color:var(--muted);text-align:left;border-bottom:1px solid var(--line);padding:8px}.metrics td{padding:9px 8px;border-bottom:1px solid #eef0ea}.empty-matrix{height:128px;border:1px dashed #b8c4c1;display:grid;place-items:center;color:#83908d;font-size:11px;background:#fbfcf8}.recommend{margin-top:16px;padding:13px;background:var(--teal-pale);border-radius:7px;font-size:12px;line-height:1.55;color:#28554f}
+    .point-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr);gap:18px;max-width:1100px}.report-map{height:440px;border-radius:10px;border:1px solid var(--line);overflow:hidden}.point-panel{min-height:440px}.point-state{height:100%;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:12px;line-height:1.6}.point-result{display:none}.point-result.show{display:block}
+    .coord-row{display:flex;align-items:center;gap:8px}.coord{font:600 12px monospace;background:#edf2ee;padding:7px;border-radius:5px;flex:1}.icon-btn{width:30px;height:30px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer;display:grid;place-items:center;flex:0 0 auto}.icon-btn:hover{background:#f1f4f0}.icon-btn svg{width:13px;height:13px}
+    .risk-badge{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:20px;font:600 12px "DM Sans";margin:14px 0}.risk-badge i{width:9px;height:9px;border-radius:50%}
+    .value-list{list-style:none;padding:0;margin:15px 0}.value-list li{font-size:12px;padding:9px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}.value-list b{color:var(--ink)}
+    .action-row{display:flex;gap:8px;margin-top:4px}.download{background:var(--teal);color:#fff;border:0;padding:10px 13px;border-radius:6px;font:600 12px "DM Sans";cursor:pointer;flex:1}.download:disabled{opacity:.45;cursor:not-allowed}.clear-btn{background:#fff;color:var(--muted);border:1px solid var(--line);padding:10px 13px;border-radius:6px;font:600 12px "DM Sans";cursor:pointer}
+    .source-list{margin:0;padding-left:18px;color:var(--muted);font-size:13px;line-height:1.9}.method-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.method-grid div{border-left:3px solid var(--teal);padding:4px 10px;font-size:12px;color:#54676a}.method-grid b{display:block;color:var(--ink);margin-bottom:3px}
+    .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:7px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:2000}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    @media(max-width:780px){.app{display:block}aside{height:auto;position:relative;padding:15px 17px}.brand-mark,.brand p,.side-foot,.progress{display:none}.brand{display:flex;align-items:center;gap:16px}.brand h1{font-size:17px}nav{display:flex;overflow:auto;margin-top:13px}.nav-btn{white-space:nowrap;padding:8px 10px}.nav-num{display:none}.screen{min-height:calc(100vh - 115px);padding:26px 20px}.map-screen{height:calc(100vh - 115px);padding:0}.map-top{padding:15px 18px 10px}.map-title-line h2{font-size:25px}.map-panel{width:220px;top:12px;left:12px;padding:12px}.map-hint{display:none}.stats,.grid,.point-layout,.method-grid{grid-template-columns:1fr}.point-layout{gap:12px}.report-map{height:330px}.point-panel{min-height:0}.hero{padding-top:4vh}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="brand-mark">≈</div><div><h1>GeoAI Flood Risk</h1><p>Lakhimpur &amp; Dhemaji<br>Upper Brahmaputra Basin</p></div></div>
+    <nav aria-label="Application sections">
+      <button class="nav-btn active" data-screen="home"><span class="nav-num">01</span>Home</button>
+      <button class="nav-btn" data-screen="explorer"><span class="nav-num">02</span>Map explorer</button>
+      <button class="nav-btn" data-screen="insights"><span class="nav-num">03</span>Model insights</button>
+      <button class="nav-btn" data-screen="report"><span class="nav-num">04</span>Point report</button>
+      <button class="nav-btn" data-screen="about"><span class="nav-num">05</span>About &amp; sources</button>
+    </nav>
+    <div class="progress">
+      <div class="progress-label">Objective status</div>
+      <div class="progress-row"><span class="progress-dot live"></span>1 · Elevation — live</div>
+      <div class="progress-row"><span class="progress-dot live"></span>2 · Rainfall — live</div>
+      <div class="progress-row"><span class="progress-dot live"></span>3 · River proximity — live</div>
+      <div class="progress-row"><span class="progress-dot"></span>4 · MCDA + ML — pending</div>
+      <div class="progress-row"><span class="progress-dot"></span>5 · Validation — pending</div>
+    </div>
+    <div class="side-foot">A. P. Shah Institute of Technology<br>Department of Information Technology<br>BE Major Project I · Group A15</div>
+  </aside>
+  <main>
+    <section class="screen home active" id="home">
+      <div class="hero"><p class="eyebrow">Decision-support dashboard</p><h2>Mapping where floods are most likely to strike.</h2><p class="intro">A geospatial decision-support tool for understanding flood susceptibility across Lakhimpur and Dhemaji through terrain, monsoon rainfall, and river proximity.</p>
+      <div class="stats"><div class="stat"><strong>30 m</strong><span>Copernicus DEM analysis resolution</span></div><div class="stat"><strong>3</strong><span>Environmental parameters in the model</span></div><div class="stat"><strong>5</strong><span>Susceptibility classes, from very low to very high</span></div></div>
+      <button class="btn-primary" id="explore-cta">Explore the elevation map <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <div class="method-note">Elevation, rainfall, and river-proximity layers are now available. Combined MCDA, machine-learning, and validation results will appear after Objectives 4–5 are completed.</div></div>
+    </section>
+    <section class="screen map-screen" id="explorer">
+      <div class="map-top"><div class="map-title-line"><div><p class="eyebrow">Objective-led exploration</p><h2>Map explorer</h2></div><span class="status-chip" id="layer-status">Elevation layer available</span></div><div class="layer-tabs" role="tablist"><button class="layer-tab active" data-layer="elevation">1 · Elevation</button><button class="layer-tab" data-layer="rainfall">2 · Rainfall</button><button class="layer-tab" data-layer="river">3 · River proximity</button><button class="layer-tab" data-layer="combined">4 · Combined risk</button></div></div>
+      <div class="map-layout"><div id="explorer-map" class="map"></div>
+        <div class="map-panel">
+          <h3 id="layer-title">Elevation risk</h3><p id="layer-description">Lower land is assigned a higher susceptibility class. Derived from the 30 m Copernicus DEM.</p>
+          <div id="map-legend" class="legend"></div>
+
+          <div class="control" id="opacity-control">
+            <label>Layer opacity <span id="opacity-label">85%</span></label>
+            <div class="opacity-row"><input type="range" min="20" max="100" value="85" id="opacity-slider"></div>
+            <div class="btn-row"><button class="btn-ghost" id="reset-view-btn">Reset view</button></div>
+          </div>
+
+          <div class="control" id="rain-control" style="display:none">
+            <label>Monsoon month <span id="month-label">June</span></label>
+            <div class="play-row">
+              <button class="play-btn" id="play-btn" title="Play monsoon sequence"><svg viewBox="0 0 24 24" fill="currentColor"><path id="play-icon" d="M8 5v14l11-7z"/></svg></button>
+              <input type="range" min="6" max="9" value="6" id="month-slider" style="flex:1">
+            </div>
+            <label style="margin-top:10px">Year <span>2019 · 2022 · 2024</span></label>
+            <select id="year-select" style="width:100%;padding:6px;border:1px solid var(--line);border-radius:4px">
+              <option>2019</option><option>2022</option><option>2024</option>
+            </select>
+            <div class="rain-note">The representative three-year monsoon risk layer is shown. Monthly animation will be enabled when monthly web PNGs are exported.</div>
+          </div>
+
+          <div class="control" id="river-control" style="display:none">
+            <label>Risk buffer <span id="buffer-label">1,000 m</span></label>
+            <input type="range" min="250" max="5000" step="250" value="1000" id="buffer-slider">
+            <div class="rain-note">The five-class river-risk layer is shown. The distance raster is available; client-side buffer recolouring is the next map enhancement.</div>
+          </div>
+
+          <div class="control" id="unavailable-control" style="display:none">
+            <div class="map-empty">This view is reserved for its processed analytical layer. It will become interactive when the pipeline output is exported to <code>public/layers</code>.</div>
+          </div>
+        </div>
+        <div class="map-hint">Select a layer to follow the analysis narrative</div>
+      </div>
+    </section>
+    <section class="screen" id="insights"><p class="eyebrow">Objective 4 &amp; 5</p><h2>Model insights</h2><p class="intro">A single place for comparing weighted-overlay and machine-learning results against historical flood evidence.</p><div class="grid"><article class="card"><h3>MCDA vs machine learning</h3><div class="pending">Evaluation values will be populated after historical flood labels and the Random Forest / XGBoost training pipeline are complete.</div><table class="metrics"><thead><tr><th>Metric</th><th>MCDA</th><th>Random Forest</th><th>XGBoost</th></tr></thead><tbody><tr><td>Accuracy</td><td>—</td><td>—</td><td>—</td></tr><tr><td>Precision</td><td>—</td><td>—</td><td>—</td></tr><tr><td>Recall</td><td>—</td><td>—</td><td>—</td></tr><tr><td>F1-score</td><td>—</td><td>—</td><td>—</td></tr><tr><td>ROC-AUC</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></article><article class="card"><h3>Feature importance</h3><div style="height:220px"><canvas id="feature-chart"></canvas></div><p>Chart intentionally awaits fitted-model feature importance, rather than showing invented values.</p></article><article class="card"><h3>Historical validation overlay</h3><div class="empty-matrix">Historical flood extent not yet supplied</div><div class="recommend">Recommendation rules will combine predicted risk with historical flood frequency to identify priority intervention zones.</div></article><article class="card"><h3>Confusion matrices</h3><div class="empty-matrix">Generated matrices will appear here after held-out-year testing</div></article></div></section>
+    <section class="screen" id="report"><p class="eyebrow">Location-level interpretation</p><h2>Point report</h2><p class="intro">Click a location to see the elevation-risk class read directly from the processed layer, plus a preview of what the full report will include.</p>
+      <div class="point-layout"><div id="report-map" class="report-map"></div>
+        <article class="card point-panel">
+          <div class="point-state" id="point-empty">Click anywhere within the study area map.<br>The elevation risk class at that point will be read live from the processed layer.</div>
+          <div class="point-result" id="point-result">
+            <h3>Selected location</h3>
+            <div class="coord-row">
+              <div class="coord" id="point-coord"></div>
+              <button class="icon-btn" id="copy-coord-btn" title="Copy coordinates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+            </div>
+            <div id="risk-badge-wrap"></div>
+            <ul class="value-list">
+              <li>Elevation risk class <b id="val-elevation">Reading…</b></li>
+              <li>Monsoon rainfall <b>Awaiting pixel query</b></li>
+              <li>Nearest river <b>Awaiting pixel query</b></li>
+              <li>Combined risk <b>Awaiting combined model</b></li>
+            </ul>
+            <div class="pending" style="margin-bottom:12px">Rainfall, river-distance and combined-risk values become available once those rasters are exported. The elevation value above is read live from the actual processed layer.</div>
+            <div class="action-row">
+              <button class="download" disabled title="Enabled when all analytical layers are available">Download PDF report</button>
+              <button class="clear-btn" id="clear-point-btn">Clear</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="screen" id="about"><p class="eyebrow">Project reference</p><h2>Data &amp; methodology</h2><p class="intro">Flood susceptibility is assessed across three complementary dimensions, then combined using MCDA and assessed against historical evidence.</p><div class="method-grid"><div><b>Terrain</b>Copernicus GLO-30 DEM, with elevation and slope-derived terrain context.</div><div><b>Rainfall</b>CHIRPS monthly satellite precipitation, summarized over June–September monsoon periods.</div><div><b>River proximity</b>HydroRIVERS network and rasterized nearest-river distance in EPSG:32646.</div></div><div class="grid" style="margin-top:18px"><article class="card"><h3>Analytical method</h3><p>All analysis is carried out in UTM Zone 46N (EPSG:32646). Parameter layers are classified into five classes; the planned MCDA weighting is rainfall 40%, elevation 35%, and river proximity 25%.</p><p>Random Forest and XGBoost will use continuous elevation, rainfall, and river-distance features, trained and tested by held-out rainfall year.</p></article><article class="card"><h3>Sources</h3><ul class="source-list"><li>Copernicus GLO-30 Digital Elevation Model</li><li>CHIRPS satellite precipitation</li><li>HydroRIVERS v1.0 river network</li><li>District boundary: Lakhimpur &amp; Dhemaji, Assam</li><li>Historical flood data: pending acquisition</li></ul></article></div></section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+  const bounds = [[26.822,93.69714285714285],[27.8828,95.52]];
+  const classColors = ['#bb4b3b','#d38a30','#e9c66b','#87ae69','#127267']; // class 5..1 (very high risk -> very low risk)
+  const classLabels = ['Very high — lowest land','High','Moderate','Low','Very low — highest land'];
+  function legend(items=classLabels){return items.map((x,i)=>`<div class="legend-row"><i class="swatch" style="background:${classColors[i]}"></i>${x}</div>`).join('')}
+
+  let explorerMap, reportMap, elevationLayer, rainfallLayer, riverLayer, reportElevation, pointMarker, chart, playTimer=null;
+
+  function baseMap(id){const m=L.map(id,{zoomControl:true}).fitBounds(bounds,{padding:[25,25]});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:14,attribution:'© OpenStreetMap contributors'}).addTo(m);return m}
+
+  function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1800);}
+
+  function initMaps(){
+    explorerMap=baseMap('explorer-map');
+    reportMap=baseMap('report-map');
+    elevationLayer=L.imageOverlay('public/layers/elevation_risk.png',bounds,{opacity:.85});
+    rainfallLayer=L.imageOverlay('public/layers/rainfall_risk.png',bounds,{opacity:.85});
+    riverLayer=L.imageOverlay('public/layers/river_proximity_risk.png',bounds,{opacity:.85});
+    elevationLayer.addTo(explorerMap);
+    reportElevation=L.imageOverlay('public/layers/elevation_risk.png',bounds,{opacity:.78}).addTo(reportMap);
+    document.getElementById('map-legend').innerHTML=legend();
+    reportMap.on('click',selectPoint);
+  }
+
+  // ---------- Layer tabs ----------
+  const layerMeta={
+    elevation:{title:'Elevation risk',description:'Lower land is assigned a higher susceptibility class. Derived from the 30 m Copernicus DEM.',status:'Elevation layer available'},
+    rainfall:{title:'Monsoon rainfall risk',description:'Five-class risk based on mean June–September CHIRPS totals across 2019, 2022, and 2024.',status:'Rainfall layer available'},
+    river:{title:'River proximity risk',description:'Five-class risk derived from each location’s nearest-river distance in metres.',status:'River layer available'},
+    combined:{title:'Combined flood risk',description:'MCDA and the selected ML model combine here after validation.',status:'Combined model pending'}
+  };
+
+  function setLayer(name){
+    document.querySelectorAll('.layer-tab').forEach(b=>b.classList.toggle('active',b.dataset.layer===name));
+    const meta=layerMeta[name];
+    document.getElementById('layer-title').textContent=meta.title;
+    document.getElementById('layer-description').textContent=meta.description;
+    document.getElementById('layer-status').textContent=meta.status;
+    const layer={elevation:elevationLayer,rainfall:rainfallLayer,river:riverLayer}[name];
+    [elevationLayer,rainfallLayer,riverLayer].forEach(item=>{if(explorerMap.hasLayer(item)) explorerMap.removeLayer(item);});
+    if(layer) layer.addTo(explorerMap);
+    document.getElementById('map-legend').innerHTML=layer?legend():'';
+    document.getElementById('opacity-control').style.display=layer?'block':'none';
+    document.getElementById('rain-control').style.display=name==='rainfall'?'block':'none';
+    document.getElementById('river-control').style.display=name==='river'?'block':'none';
+    document.getElementById('unavailable-control').style.display=(name==='combined')?'block':'none';
+    stopPlay();
+  }
+  document.querySelectorAll('.layer-tab').forEach(b=>b.addEventListener('click',()=>setLayer(b.dataset.layer)));
+
+  // ---------- Opacity + reset view ----------
+  document.getElementById('opacity-slider').addEventListener('input',e=>{
+    [elevationLayer,rainfallLayer,riverLayer].forEach(layer=>layer.setOpacity(e.target.value/100));
+    document.getElementById('opacity-label').textContent=e.target.value+'%';
+  });
+  document.getElementById('reset-view-btn').addEventListener('click',()=>{
+    explorerMap.fitBounds(bounds,{padding:[25,25]});
+    toast('View reset');
+  });
+
+  // ---------- Rainfall month/year controls ----------
+  const monthNames=['June','July','August','September'];
+  document.getElementById('month-slider').addEventListener('input',e=>{
+    document.getElementById('month-label').textContent=monthNames[e.target.value-6];
+  });
+  function playIcon(playing){
+    document.getElementById('play-icon').setAttribute('d',playing?'M6 5h4v14H6zM14 5h4v14h-4z':'M8 5v14l11-7z');
+  }
+  function stopPlay(){
+    if(playTimer){clearInterval(playTimer);playTimer=null;playIcon(false);}
+  }
+  document.getElementById('play-btn').addEventListener('click',()=>{
+    const slider=document.getElementById('month-slider');
+    if(playTimer){stopPlay();return;}
+    playIcon(true);
+    playTimer=setInterval(()=>{
+      let v=Number(slider.value)+1;
+      if(v>9)v=6;
+      slider.value=v;
+      document.getElementById('month-label').textContent=monthNames[v-6];
+    },900);
+  });
+
+  // ---------- River buffer ----------
+  document.getElementById('buffer-slider').addEventListener('input',e=>{
+    document.getElementById('buffer-label').textContent=Number(e.target.value).toLocaleString()+' m';
+  });
+
+  // ---------- Home CTA ----------
+  document.getElementById('explore-cta').addEventListener('click',()=>{
+    document.querySelector('.nav-btn[data-screen="explorer"]').click();
+  });
+
+  // ---------- Point report: real pixel-color read from the elevation PNG ----------
+  // Reads the actual RGBA pixel at the clicked location from the already-loaded
+  // elevation_risk.png and matches it against the known class colors -- this is
+  // real data read from the processed layer, not a placeholder or invented value.
+  let pixelCanvas=null, pixelCtx=null, imgReady=false;
+  function setupPixelReader(){
+    const imgEl=reportElevation.getElement();
+    if(!imgEl){setTimeout(setupPixelReader,150);return;}
+    const draw=()=>{
+      pixelCanvas=document.createElement('canvas');
+      pixelCanvas.width=imgEl.naturalWidth;
+      pixelCanvas.height=imgEl.naturalHeight;
+      pixelCtx=pixelCanvas.getContext('2d');
+      try{ pixelCtx.drawImage(imgEl,0,0); imgReady=true; }
+      catch(err){ imgReady=false; }
+    };
+    if(imgEl.complete && imgEl.naturalWidth) draw();
+    else imgEl.addEventListener('load',draw);
+  }
+
+  function hexToRgb(hex){const n=parseInt(hex.slice(1),16);return [(n>>16)&255,(n>>8)&255,n&255];}
+
+  function classifyLatLng(lat,lng){
+    if(!imgReady) return null;
+    const [south,west]=bounds[0], [north,east]=bounds[1];
+    if(lat<south||lat>north||lng<west||lng>east) return {outside:true};
+    const fracX=(lng-west)/(east-west);
+    const fracY=(north-lat)/(north-south);
+    const px=Math.min(pixelCanvas.width-1, Math.max(0, Math.floor(fracX*pixelCanvas.width)));
+    const py=Math.min(pixelCanvas.height-1, Math.max(0, Math.floor(fracY*pixelCanvas.height)));
+    const [r,g,b,a]=pixelCtx.getImageData(px,py,1,1).data;
+    if(a<10) return {outside:true};
+    let best=-1, bestDist=Infinity;
+    classColors.forEach((hex,i)=>{
+      const [cr,cg,cb]=hexToRgb(hex);
+      const d=(r-cr)**2+(g-cg)**2+(b-cb)**2;
+      if(d<bestDist){bestDist=d;best=i;}
+    });
+    return {classIndex:best, label:classLabels[best], color:classColors[best]};
+  }
+
+  function selectPoint(e){
+    if(pointMarker)reportMap.removeLayer(pointMarker);
+    pointMarker=L.marker(e.latlng).addTo(reportMap);
+    document.getElementById('point-empty').style.display='none';
+    document.getElementById('point-result').classList.add('show');
+    document.getElementById('point-coord').textContent=`${e.latlng.lat.toFixed(5)}° N, ${e.latlng.lng.toFixed(5)}° E`;
+
+    const result=classifyLatLng(e.latlng.lat,e.latlng.lng);
+    const badgeWrap=document.getElementById('risk-badge-wrap');
+    const valEl=document.getElementById('val-elevation');
+    if(!result){
+      valEl.textContent='Reading…';
+      badgeWrap.innerHTML='';
+    } else if(result.outside){
+      valEl.textContent='Outside study area';
+      badgeWrap.innerHTML='';
+    } else {
+      valEl.textContent=result.label;
+      badgeWrap.innerHTML=`<div class="risk-badge" style="background:${result.color}22;color:${result.color}"><i style="background:${result.color}"></i>${result.label}</div>`;
+    }
+  }
+
+  document.getElementById('copy-coord-btn').addEventListener('click',()=>{
+    const text=document.getElementById('point-coord').textContent;
+    if(!text)return;
+    navigator.clipboard?.writeText(text).then(()=>toast('Coordinates copied')).catch(()=>toast('Could not copy'));
+  });
+  document.getElementById('clear-point-btn').addEventListener('click',()=>{
+    if(pointMarker){reportMap.removeLayer(pointMarker);pointMarker=null;}
+    document.getElementById('point-result').classList.remove('show');
+    document.getElementById('point-empty').style.display='grid';
+  });
+
+  // ---------- Feature importance chart (awaits real values) ----------
+  function setupChart(){
+    chart=new Chart(document.getElementById('feature-chart'),{
+      type:'bar',
+      data:{labels:['Elevation','Rainfall','River distance'],datasets:[{label:'Importance',data:[0,0,0],backgroundColor:['#9ebfb7','#5d9b91','#3976b9']}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{y:{beginAtZero:true,max:1,ticks:{stepSize:.25}},x:{grid:{display:false}}}}
+    });
+  }
+
+  // ---------- Nav ----------
+  document.querySelectorAll('.nav-btn').forEach(btn=>btn.addEventListener('click',()=>{
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b===btn));
+    document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===btn.dataset.screen));
+    if(['explorer','report'].includes(btn.dataset.screen))
+      setTimeout(()=>{(btn.dataset.screen==='explorer'?explorerMap:reportMap).invalidateSize()},10);
+  }));
+
+  initMaps();
+  setupChart();
+  setupPixelReader();
+</script>
+</body>
+</html>
