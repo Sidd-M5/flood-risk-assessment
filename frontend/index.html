@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root{--ink:#102a3b;--ink-2:#254355;--teal:#127267;--teal-pale:#dceee9;--river:#3976b9;--paper:#f5f5ef;--card:#fffefa;--line:#d7ded9;--muted:#66777a;--amber:#d38a30;--high:#bb4b3b;--shadow:0 12px 30px #17384513}
     *{box-sizing:border-box} html,body{height:100%;margin:0} body{font-family:"DM Sans",sans-serif;background:var(--paper);color:var(--ink)}
@@ -22,7 +23,7 @@
     main{min-width:0}.screen{display:none;min-height:100vh;padding:clamp(24px,4vw,56px)}.screen.active{display:block}.eyebrow{color:var(--teal);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;margin:0 0 10px}.screen h2{font:700 clamp(29px,4vw,46px)/1.1 "Source Serif 4",Georgia,serif;margin:0}.intro{max-width:650px;color:var(--muted);line-height:1.65;margin:14px 0 28px;font-size:14px}
     .home{background:linear-gradient(130deg,#f5f5ef 40%,#e1eee9)}.hero{max-width:760px;padding-top:8vh}.hero h2{font-size:clamp(37px,5vw,62px);max-width:730px}.hero .intro{font-size:16px}.stats{display:grid;grid-template-columns:repeat(3,minmax(130px,1fr));gap:12px;max-width:720px;margin-top:34px}.stat{background:#ffffffa8;border:1px solid #ffffff;padding:17px;border-radius:10px;box-shadow:var(--shadow)}.stat strong{font:700 26px "Source Serif 4";display:block;color:var(--teal)}.stat span{font-size:11px;color:var(--muted);line-height:1.4;display:block;margin-top:4px}.method-note{margin-top:32px;max-width:720px;border-left:3px solid var(--amber);padding:10px 14px;color:#536568;font-size:12px;line-height:1.6}
     .btn-primary{margin-top:28px;background:var(--ink);color:#fff;border:0;padding:13px 20px;border-radius:8px;font:600 13px "DM Sans";cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:var(--shadow)}.btn-primary:hover{background:var(--ink-2)}.btn-primary svg{width:14px;height:14px}
-    .map-screen{padding:0;display:grid;grid-template-rows:auto 1fr;height:100vh;overflow:hidden}.map-top{background:var(--paper);padding:22px clamp(22px,3vw,40px) 16px;border-bottom:1px solid var(--line);z-index:2}.map-title-line{display:flex;justify-content:space-between;gap:20px;align-items:end}.map-title-line h2{font-size:31px}.status-chip{font-size:11px;padding:7px 10px;border-radius:20px;background:var(--teal-pale);color:#176158;white-space:nowrap}.layer-tabs{display:flex;gap:7px;margin-top:19px;overflow:auto;padding-bottom:2px}.layer-tab{appearance:none;background:transparent;border:1px solid transparent;padding:9px 12px;color:var(--muted);font:600 12px "DM Sans";cursor:pointer;border-radius:6px;white-space:nowrap}.layer-tab.active{background:#fff;color:var(--ink);border-color:var(--line);box-shadow:0 2px 6px #142f3610}.map-layout{position:relative;min-height:0}.map{height:100%;width:100%}.map-panel{position:absolute;z-index:500;top:18px;left:18px;width:260px;background:#fffefcf2;border:1px solid #fff;border-radius:10px;padding:16px;box-shadow:var(--shadow);max-height:calc(100% - 70px);overflow:auto}.map-panel h3{font:700 18px "Source Serif 4";margin:0 0 4px}.map-panel p{font-size:11.5px;line-height:1.5;color:var(--muted);margin:0 0 15px}.legend{border-top:1px solid var(--line);padding-top:11px}.legend-row{display:flex;gap:8px;align-items:center;font-size:10.5px;margin:6px 0;color:#41575b}.swatch{width:11px;height:11px;border-radius:2px}
+    .map-screen{padding:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;height:100vh;overflow:hidden}.map-top{background:var(--paper);padding:22px clamp(22px,3vw,40px) 16px;border-bottom:1px solid var(--line);z-index:2}.map-title-line{display:flex;justify-content:space-between;gap:20px;align-items:end}.map-title-line h2{font-size:31px}.status-chip{font-size:11px;padding:7px 10px;border-radius:20px;background:var(--teal-pale);color:#176158;white-space:nowrap}.layer-tabs{display:flex;gap:7px;margin-top:19px;overflow:auto;padding-bottom:2px}.layer-tab{appearance:none;background:transparent;border:1px solid transparent;padding:9px 12px;color:var(--muted);font:600 12px "DM Sans";cursor:pointer;border-radius:6px;white-space:nowrap}.layer-tab.active{background:#fff;color:var(--ink);border-color:var(--line);box-shadow:0 2px 6px #142f3610}.map-layout{position:relative;min-height:0;min-width:0;overflow:hidden}.map{height:100%;width:100%;min-width:0}.map-panel{position:absolute;z-index:500;top:18px;left:18px;width:260px;background:#fffefcf2;border:1px solid #fff;border-radius:10px;padding:16px;box-shadow:var(--shadow);max-height:calc(100% - 70px);overflow:auto}.map-panel h3{font:700 18px "Source Serif 4";margin:0 0 4px}.map-panel p{font-size:11.5px;line-height:1.5;color:var(--muted);margin:0 0 15px}.legend{border-top:1px solid var(--line);padding-top:11px}.legend-row{display:flex;gap:8px;align-items:center;font-size:10.5px;margin:6px 0;color:#41575b}.swatch{width:11px;height:11px;border-radius:2px}
     .control{border-top:1px solid var(--line);margin-top:13px;padding-top:12px}.control label{font-size:11px;font-weight:600;display:flex;justify-content:space-between;margin-bottom:5px}.control input[type=range]{width:100%;accent-color:var(--teal)}
     .opacity-row{display:flex;align-items:center;gap:8px}.opacity-row input{flex:1}
     .btn-row{display:flex;gap:6px;margin-top:10px}.btn-ghost{flex:1;background:#eef2ee;border:1px solid var(--line);color:var(--ink-2);font:600 11px "DM Sans";padding:7px 8px;border-radius:6px;cursor:pointer}.btn-ghost:hover{background:#e3e9e2}.btn-ghost:disabled{opacity:.4;cursor:not-allowed}
@@ -37,7 +38,12 @@
     .action-row{display:flex;gap:8px;margin-top:4px}.download{background:var(--teal);color:#fff;border:0;padding:10px 13px;border-radius:6px;font:600 12px "DM Sans";cursor:pointer;flex:1}.download:disabled{opacity:.45;cursor:not-allowed}.clear-btn{background:#fff;color:var(--muted);border:1px solid var(--line);padding:10px 13px;border-radius:6px;font:600 12px "DM Sans";cursor:pointer}
     .source-list{margin:0;padding-left:18px;color:var(--muted);font-size:13px;line-height:1.9}.method-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.method-grid div{border-left:3px solid var(--teal);padding:4px 10px;font-size:12px;color:#54676a}.method-grid b{display:block;color:var(--ink);margin-bottom:3px}
     .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:7px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:2000}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-    @media(max-width:780px){.app{display:block}aside{height:auto;position:relative;padding:15px 17px}.brand-mark,.brand p,.side-foot,.progress{display:none}.brand{display:flex;align-items:center;gap:16px}.brand h1{font-size:17px}nav{display:flex;overflow:auto;margin-top:13px}.nav-btn{white-space:nowrap;padding:8px 10px}.nav-num{display:none}.screen{min-height:calc(100vh - 115px);padding:26px 20px}.map-screen{height:calc(100vh - 115px);padding:0}.map-top{padding:15px 18px 10px}.map-title-line h2{font-size:25px}.map-panel{width:220px;top:12px;left:12px;padding:12px}.map-hint{display:none}.stats,.grid,.point-layout,.method-grid{grid-template-columns:1fr}.point-layout{gap:12px}.report-map{height:330px}.point-panel{min-height:0}.hero{padding-top:4vh}}
+    .terrain-view{display:none;position:absolute;inset:0;background:linear-gradient(145deg,#dce9e5,#a7c7cf);z-index:700}.terrain-view.active{display:block}.terrain-view.overlay{inset:auto 18px 18px auto;width:min(43%,510px);height:43%;border:2px solid #fff;border-radius:11px;overflow:hidden;box-shadow:var(--shadow)}.terrain-view canvas{width:100%;height:100%;display:block;cursor:grab}.terrain-view canvas:active{cursor:grabbing}.terrain-card{position:absolute;top:18px;left:18px;width:265px;background:#fffefcf0;border:1px solid #fff;border-radius:10px;padding:15px;box-shadow:var(--shadow);font-size:11px;color:var(--muted)}.terrain-card b{font:700 18px "Source Serif 4";color:var(--ink);margin-bottom:3px}.terrain-card span{display:block;margin-bottom:13px}.terrain-card label{display:flex;justify-content:space-between;color:var(--ink);font-weight:600;margin-bottom:5px}.terrain-card input{width:100%;accent-color:var(--teal)}.terrain-card p{font-size:10.5px;line-height:1.45;margin:12px 0 0}.terrain-close{float:right;border:0;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;line-height:16px}.terrain-view.overlay .terrain-card{top:10px;left:10px;width:215px;padding:10px}.terrain-view.overlay .terrain-card b{font-size:15px}.terrain-view.overlay .terrain-card p{display:none}.how-to{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:720px;margin-top:28px}.how-to div{padding:13px;background:#ffffff87;border:1px solid #ffffff;border-radius:9px;font-size:11.5px;color:var(--muted);line-height:1.45}.how-to b{display:block;color:var(--ink);font-size:12px;margin-bottom:4px}
+    .home-map-card{max-width:720px;margin-top:26px;border:1px solid #fff;background:#fffefca8;border-radius:11px;box-shadow:var(--shadow);overflow:hidden}.home-map-heading{display:flex;justify-content:space-between;align-items:center;padding:12px 15px;font-size:12px;color:var(--muted)}.home-map-heading b{font:700 15px "Source Serif 4";color:var(--ink)}#home-map{height:235px;width:100%}
+    @media(max-width:780px){.app{display:block}aside{height:auto;position:relative;padding:15px 17px}.brand-mark,.brand p,.side-foot,.progress{display:none}.brand{display:flex;align-items:center;gap:16px}.brand h1{font-size:17px}nav{display:flex;overflow:auto;margin-top:13px}.nav-btn{white-space:nowrap;padding:8px 10px}.nav-num{display:none}.screen{min-height:calc(100vh - 115px);padding:26px 20px}.map-screen{height:calc(100vh - 115px);padding:0}.map-top{padding:15px 18px 10px}.map-title-line h2{font-size:25px}.map-panel{width:220px;top:12px;left:12px;padding:12px}.map-hint{display:none}.stats,.grid,.point-layout,.method-grid,.how-to{grid-template-columns:1fr}.point-layout{gap:12px}.report-map{height:330px}.point-panel{min-height:0}.hero{padding-top:4vh}.terrain-card{top:12px;left:12px;width:220px}}
+  </style>
+  <style>
+    .screen.map-screen.active{display:grid}
   </style>
 </head>
 <body>
@@ -56,7 +62,8 @@
       <div class="progress-row"><span class="progress-dot live"></span>1 · Elevation — live</div>
       <div class="progress-row"><span class="progress-dot live"></span>2 · Rainfall — live</div>
       <div class="progress-row"><span class="progress-dot live"></span>3 · River proximity — live</div>
-      <div class="progress-row"><span class="progress-dot"></span>4 · MCDA + ML — pending</div>
+      <div class="progress-row"><span class="progress-dot live"></span>4 · MCDA overlay — live</div>
+      <div class="progress-row"><span class="progress-dot"></span>ML training — needs flood labels</div>
       <div class="progress-row"><span class="progress-dot"></span>5 · Validation — pending</div>
     </div>
     <div class="side-foot">A. P. Shah Institute of Technology<br>Department of Information Technology<br>BE Major Project I · Group A15</div>
@@ -64,12 +71,14 @@
   <main>
     <section class="screen home active" id="home">
       <div class="hero"><p class="eyebrow">Decision-support dashboard</p><h2>Mapping where floods are most likely to strike.</h2><p class="intro">A geospatial decision-support tool for understanding flood susceptibility across Lakhimpur and Dhemaji through terrain, monsoon rainfall, and river proximity.</p>
-      <div class="stats"><div class="stat"><strong>30 m</strong><span>Copernicus DEM analysis resolution</span></div><div class="stat"><strong>3</strong><span>Environmental parameters in the model</span></div><div class="stat"><strong>5</strong><span>Susceptibility classes, from very low to very high</span></div></div>
+      <div class="stats"><div class="stat"><strong id="home-high-risk">—</strong><span>of the study area is classified High / Very High by MCDA</span></div><div class="stat"><strong id="home-rainfall">—</strong><span>mean June–September rainfall across the analysis years</span></div><div class="stat"><strong id="home-river">—</strong><span>of mapped area lies within 1 km of a river</span></div></div>
       <button class="btn-primary" id="explore-cta">Explore the elevation map <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       <div class="method-note">Elevation, rainfall, and river-proximity layers are now available. Combined MCDA, machine-learning, and validation results will appear after Objectives 4–5 are completed.</div></div>
+      <div class="how-to"><div><b>1 · Read the pattern</b>Start with the three individual inputs to see what drives susceptibility.</div><div><b>2 · Compare the result</b>Open Combined MCDA to inspect the weighted evidence in one map.</div><div><b>3 · Ask about a place</b>Use Point Report to translate a map location into values and a risk class.</div></div>
+      <div class="home-map-card"><div class="home-map-heading"><b>Study area locator</b><span>Lakhimpur &amp; Dhemaji, Assam</span></div><div id="home-map"></div></div>
     </section>
     <section class="screen map-screen" id="explorer">
-      <div class="map-top"><div class="map-title-line"><div><p class="eyebrow">Objective-led exploration</p><h2>Map explorer</h2></div><span class="status-chip" id="layer-status">Elevation layer available</span></div><div class="layer-tabs" role="tablist"><button class="layer-tab active" data-layer="elevation">1 · Elevation</button><button class="layer-tab" data-layer="rainfall">2 · Rainfall</button><button class="layer-tab" data-layer="river">3 · River proximity</button><button class="layer-tab" data-layer="combined">4 · Combined risk</button></div></div>
+      <div class="map-top"><div class="map-title-line"><div><p class="eyebrow">Objective-led exploration</p><h2>Map explorer</h2></div><span class="status-chip" id="layer-status">Elevation layer available</span></div><div class="layer-tabs" role="tablist"><button class="layer-tab active" data-layer="elevation">1 · Elevation</button><button class="layer-tab" data-layer="rainfall">2 · Rainfall</button><button class="layer-tab" data-layer="river">3 · River proximity</button><button class="layer-tab" data-layer="combined">4 · Combined MCDA</button><button class="layer-tab" data-layer="terrain">3D terrain</button></div></div>
       <div class="map-layout"><div id="explorer-map" class="map"></div>
         <div class="map-panel">
           <h3 id="layer-title">Elevation risk</h3><p id="layer-description">Lower land is assigned a higher susceptibility class. Derived from the 30 m Copernicus DEM.</p>
@@ -78,7 +87,7 @@
           <div class="control" id="opacity-control">
             <label>Layer opacity <span id="opacity-label">85%</span></label>
             <div class="opacity-row"><input type="range" min="20" max="100" value="85" id="opacity-slider"></div>
-            <div class="btn-row"><button class="btn-ghost" id="reset-view-btn">Reset view</button></div>
+            <div class="btn-row"><button class="btn-ghost" id="reset-view-btn">Reset view</button><button class="btn-ghost" id="terrain-overlay-btn">3D overlay</button></div>
           </div>
 
           <div class="control" id="rain-control" style="display:none">
@@ -91,13 +100,12 @@
             <select id="year-select" style="width:100%;padding:6px;border:1px solid var(--line);border-radius:4px">
               <option>2019</option><option>2022</option><option>2024</option>
             </select>
-            <div class="rain-note">The representative three-year monsoon risk layer is shown. Monthly animation will be enabled when monthly web PNGs are exported.</div>
+            <div class="rain-note">Each month/year frame is drawn from the exported CHIRPS analysis layers.</div>
           </div>
 
           <div class="control" id="river-control" style="display:none">
-            <label>Risk buffer <span id="buffer-label">1,000 m</span></label>
-            <input type="range" min="250" max="5000" step="250" value="1000" id="buffer-slider">
-            <div class="rain-note">The five-class river-risk layer is shown. The distance raster is available; client-side buffer recolouring is the next map enhancement.</div>
+            <label for="river-network-toggle" style="justify-content:flex-start;gap:8px"><input type="checkbox" id="river-network-toggle" checked> <span id="river-network-label">Show river network</span></label>
+            <div class="rain-note">Red zones are closest to rivers; teal zones are farthest away. Click a river line for its segment statistics.</div>
           </div>
 
           <div class="control" id="unavailable-control" style="display:none">
@@ -105,10 +113,11 @@
           </div>
         </div>
         <div class="map-hint">Select a layer to follow the analysis narrative</div>
+        <div id="terrain-view" class="terrain-view" aria-label="Interactive 3D elevation terrain"><canvas id="terrain-canvas"></canvas><div class="terrain-card"><button id="terrain-close-btn" class="terrain-close" title="Close terrain overlay">×</button><b>3D elevation terrain</b><span>Drag to rotate · scroll to zoom</span><label>Vertical exaggeration <output id="terrain-exaggeration-value">6×</output></label><input id="terrain-exaggeration" type="range" min="1" max="15" value="6"><p>Built from the exported DEM grid. Elevation is terrain context, not a flood prediction.</p></div></div>
       </div>
     </section>
-    <section class="screen" id="insights"><p class="eyebrow">Objective 4 &amp; 5</p><h2>Model insights</h2><p class="intro">A single place for comparing weighted-overlay and machine-learning results against historical flood evidence.</p><div class="grid"><article class="card"><h3>MCDA vs machine learning</h3><div class="pending">Evaluation values will be populated after historical flood labels and the Random Forest / XGBoost training pipeline are complete.</div><table class="metrics"><thead><tr><th>Metric</th><th>MCDA</th><th>Random Forest</th><th>XGBoost</th></tr></thead><tbody><tr><td>Accuracy</td><td>—</td><td>—</td><td>—</td></tr><tr><td>Precision</td><td>—</td><td>—</td><td>—</td></tr><tr><td>Recall</td><td>—</td><td>—</td><td>—</td></tr><tr><td>F1-score</td><td>—</td><td>—</td><td>—</td></tr><tr><td>ROC-AUC</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></article><article class="card"><h3>Feature importance</h3><div style="height:220px"><canvas id="feature-chart"></canvas></div><p>Chart intentionally awaits fitted-model feature importance, rather than showing invented values.</p></article><article class="card"><h3>Historical validation overlay</h3><div class="empty-matrix">Historical flood extent not yet supplied</div><div class="recommend">Recommendation rules will combine predicted risk with historical flood frequency to identify priority intervention zones.</div></article><article class="card"><h3>Confusion matrices</h3><div class="empty-matrix">Generated matrices will appear here after held-out-year testing</div></article></div></section>
-    <section class="screen" id="report"><p class="eyebrow">Location-level interpretation</p><h2>Point report</h2><p class="intro">Click a location to see the elevation-risk class read directly from the processed layer, plus a preview of what the full report will include.</p>
+    <section class="screen" id="insights"><p class="eyebrow">Objective 4 &amp; 5</p><h2>Model insights</h2><p class="intro">The MCDA weighted overlay is ready for exploration. Performance scores and model comparisons stay unavailable until historical flood labels are added.</p><div class="grid"><article class="card"><h3>MCDA weighting</h3><p><b>Rainfall 40%</b> · <b>Elevation 35%</b> · <b>River proximity 25%</b></p><p>The combined map classifies the weighted score into five relative susceptibility classes. It is not yet a validated flood prediction.</p></article><article class="card"><h3>Risk-zone distribution</h3><div style="height:220px"><canvas id="feature-chart"></canvas></div><p id="distribution-note">Loading values from the MCDA export…</p></article><article class="card"><h3>ML &amp; validation status</h3><div class="pending">Historical flood-extent labels are not in the project yet. Random Forest, XGBoost, ROC-AUC, confusion matrices, and validation overlap must remain blank until observations are added.</div><div class="recommend">Next step: add a clipped, time-aligned historical flood extent for one rainfall year, then test on a held-out year.</div></article><article class="card"><h3>Interpret the combined map</h3><div class="empty-matrix">High / Very High means relative susceptibility from the three MCDA inputs.<br><br>It does not indicate a confirmed flood event.</div></article></div></section>
+    <section class="screen" id="report"><p class="eyebrow">Location-level interpretation</p><h2>Point report</h2><p class="intro">Click a location to inspect elevation, monsoon rainfall, distance to the nearest river, and the MCDA susceptibility class from the exported analysis grid.</p>
       <div class="point-layout"><div id="report-map" class="report-map"></div>
         <article class="card point-panel">
           <div class="point-state" id="point-empty">Click anywhere within the study area map.<br>The elevation risk class at that point will be read live from the processed layer.</div>
@@ -120,14 +129,14 @@
             </div>
             <div id="risk-badge-wrap"></div>
             <ul class="value-list">
-              <li>Elevation risk class <b id="val-elevation">Reading…</b></li>
-              <li>Monsoon rainfall <b>Awaiting pixel query</b></li>
-              <li>Nearest river <b>Awaiting pixel query</b></li>
-              <li>Combined risk <b>Awaiting combined model</b></li>
+              <li>Elevation <b id="val-elevation">Reading…</b></li>
+              <li>Monsoon rainfall <b id="val-rainfall">Reading…</b></li>
+              <li>Nearest river <b id="val-river">Reading…</b></li>
+              <li>Combined MCDA risk <b id="val-combined">Reading…</b></li>
             </ul>
-            <div class="pending" style="margin-bottom:12px">Rainfall, river-distance and combined-risk values become available once those rasters are exported. The elevation value above is read live from the actual processed layer.</div>
+            <div class="pending" style="margin-bottom:12px">Values are sampled from the exported analysis grid. Combined risk is MCDA susceptibility, not a validated flood prediction.</div>
             <div class="action-row">
-              <button class="download" disabled title="Enabled when all analytical layers are available">Download PDF report</button>
+              <button class="download" id="print-report-btn" disabled title="Select a point first">Print report</button>
               <button class="clear-btn" id="clear-point-btn">Clear</button>
             </div>
           </div>
@@ -139,58 +148,296 @@
 </div>
 <div class="toast" id="toast"></div>
 <script>
-  const bounds = [[26.822,93.69714285714285],[27.8828,95.52]];
+  const fallbackBounds = [[26.822,93.69714285714285],[27.8828,95.52]];
+  let bounds = fallbackBounds;
+  let elevationBounds = fallbackBounds;
+  let rainfallBounds = fallbackBounds;
+  let riverBounds = fallbackBounds;
   const classColors = ['#bb4b3b','#d38a30','#e9c66b','#87ae69','#127267']; // class 5..1 (very high risk -> very low risk)
   const classLabels = ['Very high — lowest land','High','Moderate','Low','Very low — highest land'];
-  function legend(items=classLabels){return items.map((x,i)=>`<div class="legend-row"><i class="swatch" style="background:${classColors[i]}"></i>${x}</div>`).join('')}
+  const rainfallLabels = ['Very high — highest rainfall','High','Moderate','Low','Very low — lowest rainfall'];
+  const riverLabels = ['Very high — nearest river','High','Moderate','Low','Very low — farthest river'];
+  function legend(items=classLabels, showRivers=false){
+    const rows=items.map((x,i)=>`<div class="legend-row"><i class="swatch" style="background:${classColors[i]}"></i>${x}</div>`);
+    if(showRivers) rows.push('<div class="legend-row"><i class="swatch" style="height:3px;border-radius:0;background:#075e76"></i>River network</div>');
+    return rows.join('');
+  }
 
-  let explorerMap, reportMap, elevationLayer, rainfallLayer, riverLayer, reportElevation, pointMarker, chart, playTimer=null;
+  let homeMap, explorerMap, reportMap, elevationLayer, rainfallLayer, riverLayer, combinedLayer, reportElevation, riverNetworkLayer, pointMarker, chart, playTimer=null;
+  let pointGrid=null;
+  let activeLayerName='elevation';
+  let terrainRenderer, terrainScene, terrainCamera, terrainGroup, terrainMesh, terrainData, terrainBaseHeights, terrainReady=false;
+  let terrainOverlayOpen=false;
 
-  function baseMap(id){const m=L.map(id,{zoomControl:true}).fitBounds(bounds,{padding:[25,25]});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:14,attribution:'© OpenStreetMap contributors'}).addTo(m);return m}
+  function baseMap(id){const m=L.map(id,{zoomControl:true}).fitBounds(bounds,{padding:[25,25]});m.createPane('contextLines');m.getPane('contextLines').style.zIndex='625';L.control.scale({imperial:false}).addTo(m);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:14,attribution:'© OpenStreetMap contributors'}).addTo(m);return m}
+
+  async function initHomeMap(){
+    if(homeMap)return;
+    await boundsReady;
+    homeMap=L.map('home-map',{zoomControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,attributionControl:false}).fitBounds(bounds,{padding:[14,14]});
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:14}).addTo(homeMap);
+    const boundary=await boundaryReady;
+    if(boundary)L.geoJSON(boundary,{style:{color:'#127267',weight:2,fillColor:'#62c6b8',fillOpacity:.2}}).addTo(homeMap);
+    L.control.zoom({position:'bottomright'}).addTo(homeMap);
+  }
+
+  function loadBounds(path,fallback){
+    return fetch(path).then(response=>{
+      if(!response.ok)throw new Error(`Could not load ${path}`);
+      return response.json();
+    }).then(data=>data.leaflet_bounds||[[data.south,data.west],[data.north,data.east]]).catch(()=>fallback);
+  }
+
+  const boundsReady=Promise.all([
+    loadBounds('public/layers/unified_bounds.json',fallbackBounds),
+    loadBounds('public/layers/elevation_risk_bounds.json',fallbackBounds),
+    loadBounds('public/layers/rainfall_risk_bounds.json',fallbackBounds),
+    loadBounds('public/layers/river_proximity_risk_bounds.json',fallbackBounds),
+  ]).then(([mapBounds,elevBounds,rainBounds,proxBounds])=>{
+    bounds=mapBounds;
+    elevationBounds=elevBounds;
+    rainfallBounds=rainBounds;
+    riverBounds=proxBounds;
+  });
+
+  function loadGeoJson(path){
+    return fetch(path).then(response=>{
+      if(!response.ok)throw new Error(`Could not load ${path}`);
+      return response.json();
+    }).catch(error=>{
+      console.error(error);
+      return null;
+    });
+  }
+
+  function riverStyle(feature){
+    const order=Math.max(1,Math.min(8,Number(feature.properties?.ORD_FLOW)||1));
+    return {pane:'contextLines',color:'#164f87',weight:.35+order*.23,opacity:.35+order*.075};
+  }
+
+  function riverPopup(feature){
+    const properties=feature.properties||{};
+    const popup=document.createElement('div');
+    const title=document.createElement('strong');
+    title.textContent='River segment';
+    popup.append(title);
+    const details=[
+      ['Segment length',properties.LENGTH_KM, ' km'],
+      ['Stream order',properties.ORD_FLOW, ''],
+      ['Catchment area',properties.CATCH_SKM, ' km²'],
+    ];
+    details.forEach(([label,value,unit])=>{
+      if(value===undefined||value===null)return;
+      const row=document.createElement('div');
+      row.textContent=`${label}: ${Number(value).toLocaleString(undefined,{maximumFractionDigits:1})}${unit}`;
+      popup.append(row);
+    });
+    return popup;
+  }
+
+  const boundaryReady=loadGeoJson('public/layers/boundary.geojson');
+  const riversReady=loadGeoJson('public/layers/rivers.geojson');
+  const pointGridReady=fetch('public/layers/point_data_grid.json')
+    .then(response=>response.ok?response.json():null)
+    .then(data=>{pointGrid=data; return data;})
+    .catch(()=>null);
 
   function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1800);}
 
-  function initMaps(){
-    explorerMap=baseMap('explorer-map');
-    reportMap=baseMap('report-map');
-    elevationLayer=L.imageOverlay('public/layers/elevation_risk.png',bounds,{opacity:.85});
-    rainfallLayer=L.imageOverlay('public/layers/rainfall_risk.png',bounds,{opacity:.85});
-    riverLayer=L.imageOverlay('public/layers/river_proximity_risk.png',bounds,{opacity:.85});
-    elevationLayer.addTo(explorerMap);
-    reportElevation=L.imageOverlay('public/layers/elevation_risk.png',bounds,{opacity:.78}).addTo(reportMap);
-    document.getElementById('map-legend').innerHTML=legend();
-    reportMap.on('click',selectPoint);
+  let explorerMapPromise, reportMapPromise;
+  function initExplorerMap(){
+    if(explorerMap)return Promise.resolve();
+    if(explorerMapPromise)return explorerMapPromise;
+    explorerMapPromise=(async()=>{
+      await boundsReady;
+      explorerMap=baseMap('explorer-map');
+      elevationLayer=L.imageOverlay('public/layers/elevation_risk.png',elevationBounds,{opacity:.85}).addTo(explorerMap);
+      rainfallLayer=L.imageOverlay('public/layers/rainfall_risk.png',rainfallBounds,{opacity:.85});
+      riverLayer=L.imageOverlay('public/layers/river_proximity_risk.png',riverBounds,{opacity:.85});
+      combinedLayer=L.imageOverlay('public/layers/combined_risk.png',bounds,{opacity:.85});
+      const boundary=await boundaryReady;
+      if(boundary)L.geoJSON(boundary,{style:{pane:'contextLines',color:'#183e4b',weight:2.5,fill:false}}).addTo(explorerMap);
+      const rivers=await riversReady;
+      if(rivers){
+        riverNetworkLayer=L.geoJSON(rivers,{
+          style:riverStyle,
+          onEachFeature:(feature,layer)=>{
+            layer.bindPopup(riverPopup(feature));
+            layer.on({
+              mouseover:()=>layer.setStyle({color:'#d95b45',weight:riverStyle(feature).weight+1,opacity:1}),
+              mouseout:()=>riverNetworkLayer.resetStyle(layer),
+            });
+          },
+        });
+        if(activeLayerName==='river'&&document.getElementById('river-network-toggle').checked)riverNetworkLayer.addTo(explorerMap);
+      }else{
+        document.getElementById('river-network-toggle').disabled=true;
+        document.getElementById('river-network-label').textContent='River network unavailable';
+      }
+      setLayer(activeLayerName);
+    })();
+    return explorerMapPromise;
+  }
+
+  function initReportMap(){
+    if(reportMap)return Promise.resolve();
+    if(reportMapPromise)return reportMapPromise;
+    reportMapPromise=(async()=>{
+      await boundsReady;
+      reportMap=baseMap('report-map');
+      reportElevation=L.imageOverlay('public/layers/elevation_risk.png',elevationBounds,{opacity:.78}).addTo(reportMap);
+      const boundary=await boundaryReady;
+      if(boundary)L.geoJSON(boundary,{style:{pane:'contextLines',color:'#183e4b',weight:2.5,fill:false}}).addTo(reportMap);
+      reportMap.on('click',selectPoint);
+      setupPixelReader();
+    })();
+    return reportMapPromise;
+  }
+
+  function resizeTerrain(){
+    if(!terrainRenderer)return;
+    const view=document.getElementById('terrain-view');
+    const width=view.clientWidth, height=view.clientHeight;
+    if(!width||!height)return;
+    terrainRenderer.setSize(width,height,false);
+    terrainCamera.aspect=width/height;
+    terrainCamera.updateProjectionMatrix();
+    terrainRenderer.render(terrainScene,terrainCamera);
+  }
+  function terrainColor(t){
+    return new THREE.Color().setHSL(.34-t*.28,.48,.30+t*.28);
+  }
+  function updateTerrainHeight(){
+    if(!terrainMesh||!terrainBaseHeights)return;
+    const exaggeration=Number(document.getElementById('terrain-exaggeration').value);
+    document.getElementById('terrain-exaggeration-value').textContent=exaggeration+'×';
+    const positions=terrainMesh.geometry.attributes.position;
+    for(let i=0;i<terrainBaseHeights.length;i++)positions.setZ(i,terrainBaseHeights[i]*exaggeration);
+    positions.needsUpdate=true;
+    terrainMesh.geometry.computeVertexNormals();
+    terrainRenderer.render(terrainScene,terrainCamera);
+  }
+  async function initTerrain(){
+    if(terrainReady){resizeTerrain();return;}
+    const view=document.getElementById('terrain-view');
+    try{
+      terrainData=await fetch('public/layers/dem_3d_grid.json').then(r=>{if(!r.ok)throw new Error('Terrain grid unavailable');return r.json();});
+      const canvas=document.getElementById('terrain-canvas');
+      terrainRenderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+      terrainRenderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+      terrainScene=new THREE.Scene();
+      terrainCamera=new THREE.PerspectiveCamera(42,1,.1,100);
+      terrainCamera.position.set(0,-9,8);
+      terrainCamera.lookAt(0,0,0);
+      terrainScene.add(new THREE.HemisphereLight(0xe9ffff,0x264639,1.8));
+      const sun=new THREE.DirectionalLight(0xfff2c5,1.4);sun.position.set(-4,-5,8);terrainScene.add(sun);
+      terrainGroup=new THREE.Group();terrainGroup.rotation.x=-.65;terrainGroup.rotation.z=.15;terrainScene.add(terrainGroup);
+      const aspect=terrainData.height/terrainData.width;
+      const geometry=new THREE.PlaneGeometry(11,11*aspect,terrainData.width-1,terrainData.height-1);
+      const positions=geometry.attributes.position;
+      const colors=new Float32Array(positions.count*3);
+      terrainBaseHeights=new Float32Array(positions.count);
+      const span=Math.max(1,terrainData.maxElevation-terrainData.minElevation);
+      for(let row=0;row<terrainData.height;row++)for(let col=0;col<terrainData.width;col++){
+        const index=row*terrainData.width+col;
+        const elevation=terrainData.grid[row][col]||terrainData.minElevation;
+        const normalized=Math.max(0,Math.min(1,(elevation-terrainData.minElevation)/span));
+        terrainBaseHeights[index]=normalized*.13;
+        const color=terrainColor(normalized);colors[index*3]=color.r;colors[index*3+1]=color.g;colors[index*3+2]=color.b;
+      }
+      geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));
+      terrainMesh=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.84,metalness:0,side:THREE.DoubleSide}));
+      terrainGroup.add(terrainMesh);
+      terrainGroup.add(new THREE.GridHelper(12,12,0x456b62,0x75968f));
+      updateTerrainHeight();resizeTerrain();
+      let dragging=false,lastX=0,lastY=0;
+      canvas.addEventListener('pointerdown',event=>{dragging=true;lastX=event.clientX;lastY=event.clientY;canvas.setPointerCapture(event.pointerId);});
+      canvas.addEventListener('pointerup',()=>dragging=false);
+      canvas.addEventListener('pointermove',event=>{if(!dragging)return;terrainGroup.rotation.z+=(event.clientX-lastX)*.008;terrainGroup.rotation.x=Math.max(-1.2,Math.min(-.18,terrainGroup.rotation.x+(event.clientY-lastY)*.006));lastX=event.clientX;lastY=event.clientY;terrainRenderer.render(terrainScene,terrainCamera);});
+      canvas.addEventListener('wheel',event=>{event.preventDefault();terrainCamera.position.multiplyScalar(event.deltaY>0?1.08:.92);terrainCamera.position.clampLength(5,18);terrainRenderer.render(terrainScene,terrainCamera);},{passive:false});
+      document.getElementById('terrain-exaggeration').addEventListener('input',updateTerrainHeight);
+      window.addEventListener('resize',resizeTerrain);
+      terrainReady=true;
+    }catch(error){console.error(error);view.innerHTML='<div class="terrain-card"><b>3D terrain unavailable</b><p>The exported DEM grid could not be loaded. Run the web asset exporter and reload.</p></div>';}
+  }
+  function showTerrainOverlay(){
+    if(activeLayerName!=='elevation'){toast('Open the Elevation tab to overlay terrain');return;}
+    terrainOverlayOpen=true;
+    const view=document.getElementById('terrain-view');
+    view.classList.add('active','overlay');
+    initTerrain().then(resizeTerrain);
+    document.getElementById('terrain-overlay-btn').textContent='Hide 3D overlay';
+  }
+  function hideTerrainOverlay(){
+    if(activeLayerName==='terrain'){
+      setLayer('elevation');
+      return;
+    }
+    terrainOverlayOpen=false;
+    const view=document.getElementById('terrain-view');
+    view.classList.remove('active','overlay');
+    const button=document.getElementById('terrain-overlay-btn');
+    if(button)button.textContent='3D overlay';
   }
 
   // ---------- Layer tabs ----------
   const layerMeta={
     elevation:{title:'Elevation risk',description:'Lower land is assigned a higher susceptibility class. Derived from the 30 m Copernicus DEM.',status:'Elevation layer available'},
-    rainfall:{title:'Monsoon rainfall risk',description:'Five-class risk based on mean June–September CHIRPS totals across 2019, 2022, and 2024.',status:'Rainfall layer available'},
-    river:{title:'River proximity risk',description:'Five-class risk derived from each location’s nearest-river distance in metres.',status:'River layer available'},
-    combined:{title:'Combined flood risk',description:'MCDA and the selected ML model combine here after validation.',status:'Combined model pending'}
+    rainfall:{title:'Monsoon rainfall risk',description:'Five classes show relative June–September CHIRPS rainfall across 2019, 2022, and 2024.',status:'Rainfall layer available'},
+    river:{title:'River proximity risk',description:'Red areas are closest to mapped rivers; teal areas are farthest away.',status:'River layer available'},
+    combined:{title:'Combined MCDA susceptibility',description:'AHP weighted overlay: rainfall 40%, elevation 35%, river proximity 25%. This is not yet validated against a historical flood extent.',status:'MCDA overlay available'},
+    terrain:{title:'3D elevation terrain',description:'A height-displaced view of the processed DEM. Use it to understand terrain form and drainage context.',status:'3D terrain available'}
   };
 
   function setLayer(name){
+    activeLayerName=name;
     document.querySelectorAll('.layer-tab').forEach(b=>b.classList.toggle('active',b.dataset.layer===name));
     const meta=layerMeta[name];
     document.getElementById('layer-title').textContent=meta.title;
     document.getElementById('layer-description').textContent=meta.description;
     document.getElementById('layer-status').textContent=meta.status;
-    const layer={elevation:elevationLayer,rainfall:rainfallLayer,river:riverLayer}[name];
-    [elevationLayer,rainfallLayer,riverLayer].forEach(item=>{if(explorerMap.hasLayer(item)) explorerMap.removeLayer(item);});
-    if(layer) layer.addTo(explorerMap);
-    document.getElementById('map-legend').innerHTML=layer?legend():'';
+    const layer={elevation:elevationLayer,rainfall:rainfallLayer,river:riverLayer,combined:combinedLayer}[name];
+    const isTerrain=name==='terrain';
+    if(isTerrain){
+      terrainOverlayOpen=false;
+      document.getElementById('terrain-view').classList.add('active');
+      document.getElementById('terrain-view').classList.remove('overlay');
+    } else if(!(name==='elevation'&&terrainOverlayOpen)){
+      document.getElementById('terrain-view').classList.remove('active','overlay');
+    }
+    document.getElementById('explorer-map').style.visibility=isTerrain?'hidden':'visible';
+    document.querySelector('.map-panel').style.display=isTerrain?'none':'block';
+    document.querySelector('.map-hint').style.display=isTerrain?'none':'block';
+    document.getElementById('map-legend').innerHTML=layer?legend(name==='river'?riverLabels:name==='rainfall'?rainfallLabels:classLabels,name==='river'):'';
     document.getElementById('opacity-control').style.display=layer?'block':'none';
+    document.getElementById('terrain-overlay-btn').style.display=name==='elevation'?'block':'none';
     document.getElementById('rain-control').style.display=name==='rainfall'?'block':'none';
     document.getElementById('river-control').style.display=name==='river'?'block':'none';
-    document.getElementById('unavailable-control').style.display=(name==='combined')?'block':'none';
+    document.getElementById('unavailable-control').style.display='none';
+    if(explorerMap){
+      [elevationLayer,rainfallLayer,riverLayer,combinedLayer].forEach(item=>{if(explorerMap.hasLayer(item)) explorerMap.removeLayer(item);});
+      if(riverNetworkLayer&&explorerMap.hasLayer(riverNetworkLayer))explorerMap.removeLayer(riverNetworkLayer);
+      if(layer)layer.addTo(explorerMap);
+      if(name==='river'&&riverNetworkLayer&&document.getElementById('river-network-toggle').checked)riverNetworkLayer.addTo(explorerMap);
+    }
+    if(isTerrain)initTerrain();
     stopPlay();
   }
   document.querySelectorAll('.layer-tab').forEach(b=>b.addEventListener('click',()=>setLayer(b.dataset.layer)));
+  document.getElementById('terrain-overlay-btn').addEventListener('click',()=>{
+    if(terrainOverlayOpen)hideTerrainOverlay();
+    else showTerrainOverlay();
+  });
+  document.getElementById('terrain-close-btn').addEventListener('click',hideTerrainOverlay);
+  document.getElementById('river-network-toggle').addEventListener('change',event=>{
+    if(!riverNetworkLayer)return;
+    if(event.target.checked&&activeLayerName==='river')riverNetworkLayer.addTo(explorerMap);
+    else if(explorerMap.hasLayer(riverNetworkLayer))explorerMap.removeLayer(riverNetworkLayer);
+  });
 
   // ---------- Opacity + reset view ----------
   document.getElementById('opacity-slider').addEventListener('input',e=>{
-    [elevationLayer,rainfallLayer,riverLayer].forEach(layer=>layer.setOpacity(e.target.value/100));
+    [elevationLayer,rainfallLayer,riverLayer,combinedLayer].forEach(layer=>layer.setOpacity(e.target.value/100));
     document.getElementById('opacity-label').textContent=e.target.value+'%';
   });
   document.getElementById('reset-view-btn').addEventListener('click',()=>{
@@ -202,7 +449,15 @@
   const monthNames=['June','July','August','September'];
   document.getElementById('month-slider').addEventListener('input',e=>{
     document.getElementById('month-label').textContent=monthNames[e.target.value-6];
+    updateRainfallFrame();
   });
+  document.getElementById('year-select').addEventListener('change',updateRainfallFrame);
+  function updateRainfallFrame(){
+    if(!rainfallLayer)return;
+    const year=document.getElementById('year-select').value;
+    const month=String(document.getElementById('month-slider').value).padStart(2,'0');
+    rainfallLayer.setUrl(`public/layers/rainfall_${year}${month}.png`);
+  }
   function playIcon(playing){
     document.getElementById('play-icon').setAttribute('d',playing?'M6 5h4v14H6zM14 5h4v14h-4z':'M8 5v14l11-7z');
   }
@@ -218,12 +473,8 @@
       if(v>9)v=6;
       slider.value=v;
       document.getElementById('month-label').textContent=monthNames[v-6];
+      updateRainfallFrame();
     },900);
-  });
-
-  // ---------- River buffer ----------
-  document.getElementById('buffer-slider').addEventListener('input',e=>{
-    document.getElementById('buffer-label').textContent=Number(e.target.value).toLocaleString()+' m';
   });
 
   // ---------- Home CTA ----------
@@ -255,7 +506,7 @@
 
   function classifyLatLng(lat,lng){
     if(!imgReady) return null;
-    const [south,west]=bounds[0], [north,east]=bounds[1];
+    const [south,west]=elevationBounds[0], [north,east]=elevationBounds[1];
     if(lat<south||lat>north||lng<west||lng>east) return {outside:true};
     const fracX=(lng-west)/(east-west);
     const fracY=(north-lat)/(north-south);
@@ -272,6 +523,15 @@
     return {classIndex:best, label:classLabels[best], color:classColors[best]};
   }
 
+  function pointValues(lat,lng){
+    if(!pointGrid)return null;
+    const area=pointGrid.bounds.leaflet_bounds;
+    const south=area[0][0], west=area[0][1], north=area[1][0], east=area[1][1];
+    const x=Math.max(0,Math.min(pointGrid.sampleWidth-1,Math.floor((lng-west)/(east-west)*pointGrid.sampleWidth)));
+    const y=Math.max(0,Math.min(pointGrid.sampleHeight-1,Math.floor((north-lat)/(north-south)*pointGrid.sampleHeight)));
+    return pointGrid.data[y]&&pointGrid.data[y][x]||null;
+  }
+
   function selectPoint(e){
     if(pointMarker)reportMap.removeLayer(pointMarker);
     pointMarker=L.marker(e.latlng).addTo(reportMap);
@@ -282,6 +542,10 @@
     const result=classifyLatLng(e.latlng.lat,e.latlng.lng);
     const badgeWrap=document.getElementById('risk-badge-wrap');
     const valEl=document.getElementById('val-elevation');
+    const values=pointValues(e.latlng.lat,e.latlng.lng);
+    const rainEl=document.getElementById('val-rainfall');
+    const riverEl=document.getElementById('val-river');
+    const combinedEl=document.getElementById('val-combined');
     if(!result){
       valEl.textContent='Reading…';
       badgeWrap.innerHTML='';
@@ -292,6 +556,16 @@
       valEl.textContent=result.label;
       badgeWrap.innerHTML=`<div class="risk-badge" style="background:${result.color}22;color:${result.color}"><i style="background:${result.color}"></i>${result.label}</div>`;
     }
+    if(values){
+      rainEl.textContent=Number(values[2]).toLocaleString()+' mm';
+      riverEl.textContent=Number(values[6]).toLocaleString()+' m';
+      combinedEl.textContent=classLabels[5-values[11]]||'Outside study area';
+    } else {
+      rainEl.textContent='Outside study area';
+      riverEl.textContent='Outside study area';
+      combinedEl.textContent='Outside study area';
+    }
+    document.getElementById('print-report-btn').disabled=!values;
   }
 
   document.getElementById('copy-coord-btn').addEventListener('click',()=>{
@@ -303,28 +577,46 @@
     if(pointMarker){reportMap.removeLayer(pointMarker);pointMarker=null;}
     document.getElementById('point-result').classList.remove('show');
     document.getElementById('point-empty').style.display='grid';
+    document.getElementById('print-report-btn').disabled=true;
   });
+  document.getElementById('print-report-btn').addEventListener('click',()=>window.print());
 
-  // ---------- Feature importance chart (awaits real values) ----------
+  // ---------- MCDA risk distribution from exported statistics ----------
   function setupChart(){
     chart=new Chart(document.getElementById('feature-chart'),{
       type:'bar',
-      data:{labels:['Elevation','Rainfall','River distance'],datasets:[{label:'Importance',data:[0,0,0],backgroundColor:['#9ebfb7','#5d9b91','#3976b9']}]},
-      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{y:{beginAtZero:true,max:1,ticks:{stepSize:.25}},x:{grid:{display:false}}}}
+      data:{labels:['Very low','Low','Moderate','High','Very high'],datasets:[{label:'Area (%)',data:[0,0,0,0,0],backgroundColor:['#127267','#87ae69','#e9c66b','#d38a30','#bb4b3b']}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,title:{display:true,text:'Area (%)'}},x:{grid:{display:false}}}}
     });
+    fetch('public/layers/project_metrics.json').then(r=>r.ok?r.json():null).then(metrics=>{
+      const distribution=metrics&&metrics.mcda&&metrics.mcda.risk_distribution_pct;
+      if(!distribution)return;
+      chart.data.datasets[0].data=[distribution.very_low,distribution.low,distribution.moderate,distribution.high,distribution.very_high];
+      chart.update();
+      document.getElementById('distribution-note').textContent='Calculated from the MCDA classified raster; percentages may not total exactly 100 because of rounding.';
+      document.getElementById('home-high-risk').textContent=(distribution.high+distribution.very_high).toFixed(1)+'%';
+      document.getElementById('home-rainfall').textContent=Math.round(metrics.rainfall.mean_monsoon_mm).toLocaleString()+' mm';
+      document.getElementById('home-river').textContent=metrics.rivers.pct_within_1km.toFixed(1)+'%';
+    }).catch(()=>{document.getElementById('distribution-note').textContent='MCDA summary export could not be loaded.';});
   }
 
   // ---------- Nav ----------
   document.querySelectorAll('.nav-btn').forEach(btn=>btn.addEventListener('click',()=>{
     document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b===btn));
     document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===btn.dataset.screen));
-    if(['explorer','report'].includes(btn.dataset.screen))
-      setTimeout(()=>{(btn.dataset.screen==='explorer'?explorerMap:reportMap).invalidateSize()},10);
+    if(btn.dataset.screen==='home')setTimeout(()=>initHomeMap().then(()=>homeMap.invalidateSize()),10);
+    if(['explorer','report'].includes(btn.dataset.screen))setTimeout(async()=>{
+      const isExplorer=btn.dataset.screen==='explorer';
+      if(isExplorer)await initExplorerMap();
+      else await initReportMap();
+      const map=isExplorer?explorerMap:reportMap;
+      map.invalidateSize();
+      map.fitBounds(bounds,{padding:[25,25]});
+    },10);
   }));
 
-  initMaps();
   setupChart();
-  setupPixelReader();
+  initHomeMap();
 </script>
 </body>
 </html>
