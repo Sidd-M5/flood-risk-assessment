@@ -231,6 +231,13 @@ def run_export():
         m_cls, _ = classify_by_quantiles(m_clean, valid_mask, higher_is_risk=True)
         m_png_path = PUBLIC_LAYERS / f"{stem}.png"
         save_classified_rgba(m_cls, valid_mask, m_png_path)
+        # Continuous companion for the web comparison timeline. The classified
+        # PNG above is the decision layer; this one exposes raw spatial pattern.
+        m_continuous_path = PUBLIC_LAYERS / f"{stem}_continuous.png"
+        Image.fromarray(
+            colorize_continuous(m_clean, valid_mask, cmap_name="YlGnBu", alpha=215),
+            "RGBA",
+        ).save(m_continuous_path)
         
         valid_vals = m_clean[valid_mask & ~np.isnan(m_clean)]
         if valid_vals.size:
