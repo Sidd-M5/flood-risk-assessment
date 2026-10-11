@@ -157,13 +157,19 @@ function ComparisonMap({ rasterUrl, label }) {
     let alive = true;
     const instance = L.map(element.current, { zoomControl: true, scrollWheelZoom: false, attributionControl: true });
     map.current = instance;
+    // Create a dedicated pane between tiles (200) and overlays (400) so the
+    // raster always sits above the basemap but below rivers + boundary GeoJSON.
+    const pane = instance.createPane("rasterPane");
+    pane.style.zIndex = 250;
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }).addTo(instance);
     Promise.all([getLayerJson("unified_bounds.json"), getLayerJson("boundary.geojson"), getLayerJson("rivers.geojson")]).then(([extent, boundary, rivers]) => {
       if (!alive) return;
       bounds.current = [[extent.south, extent.west], [extent.north, extent.east]];
-      instance.fitBounds(bounds.current, { padding: [5, 5] });
+      instance.fitBounds(bounds.current, { padding: [8, 8] });
+      // Rivers and boundary go into the default overlay pane (400) so they
+      // always render on top of the raster image.
       L.geoJSON(rivers, { style: { color: "#238d9a", weight: 1, opacity: .7 } }).addTo(instance);
-      L.geoJSON(boundary, { style: { color: "#083346", weight: 1.5, fillOpacity: 0 } }).addTo(instance);
+      L.geoJSON(boundary, { style: { color: "#083346", weight: 2, fillOpacity: 0 } }).addTo(instance);
       setReady(true);
     });
     return () => { alive = false; instance.remove(); map.current = null; };
@@ -171,8 +177,11 @@ function ComparisonMap({ rasterUrl, label }) {
   useEffect(() => {
     if (!ready || !map.current || !bounds.current) return;
     if (image.current) image.current.remove();
-    image.current = L.imageOverlay(rasterUrl, bounds.current, { opacity: .78 }).addTo(map.current);
-    image.current.bringToBack();
+    // Place the image in the dedicated raster pane — no bringToBack() needed.
+    image.current = L.imageOverlay(rasterUrl, bounds.current, {
+      opacity: .82,
+      pane: "rasterPane",
+    }).addTo(map.current);
   }, [ready, rasterUrl]);
   return <div ref={element} className="comparison-leaflet" aria-label={label} />;
 }
