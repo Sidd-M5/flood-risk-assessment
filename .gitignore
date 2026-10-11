@@ -23,6 +23,7 @@ Thumbs.db
 # Build/cache
 build/
 dist/
+node_modules/
 
 # Logs
 *.log
