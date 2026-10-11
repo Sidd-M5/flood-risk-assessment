@@ -11,6 +11,8 @@ from pathlib import Path
 import numpy as np
 import rasterio
 from rasterio.warp import calculate_default_transform, reproject, Resampling
+from rasterio.transform import from_bounds
+from rasterio.features import geometry_mask
 from PIL import Image
 import geopandas as gpd
 import matplotlib as mpl
@@ -103,22 +105,14 @@ def run_export():
         r_wgs84.to_file(r_geojson_path, driver="GeoJSON")
         print(f"Exported rivers GeoJSON ({len(r_wgs84)} features): {r_geojson_path}")
 
-    # Determine Unified WGS84 Grid
-    dem_wgs84_path = PROCESSED_DIR / "DEM" / "elevation_clipped.tif"
-    with rasterio.open(dem_wgs84_path) as src:
-        bounds_wgs84 = src.bounds
-        wgs84_width = src.width
-        wgs84_height = src.height
-
+    # Determine unified web grid from the actual study boundary, not the DEM
+    # extent. The input DEM does not cover the full eastern/southern boundary;
+    # using its bounding box shifted every exported image overlay relative to
+    # the displayed boundary in Leaflet.
+    west, south, east, north = b_wgs84.total_bounds
     web_w = 1600
-    web_h = int(wgs84_height * (1600 / wgs84_width))
-    web_transform, _, _ = calculate_default_transform(
-        "EPSG:4326", "EPSG:4326", wgs84_width, wgs84_height,
-        bounds_wgs84.left, bounds_wgs84.bottom, bounds_wgs84.right, bounds_wgs84.top,
-        dst_width=web_w, dst_height=web_h
-    )
-
-    west, south, east, north = rasterio.transform.array_bounds(web_h, web_w, web_transform)
+    web_h = max(1, round(web_w * ((north - south) / (east - west))))
+    web_transform = from_bounds(west, south, east, north, web_w, web_h)
     bounds_dict = {
         "south": float(south),
         "west": float(west),
@@ -159,7 +153,17 @@ def run_export():
 
     print("\n=== 2. Reprojecting Core Rasters ===")
     elev_raw = warp_to_web(PROCESSED_DIR / "DEM" / "elevation_utm46n.tif")
-    valid_mask = (elev_raw > 0) & (elev_raw < 4000)
+    # The DEM covers a rectangular extent, whereas the study area is an
+    # irregular district polygon. Applying its geometry mask here ensures the
+    # web PNGs are transparent outside the real AOI instead of carrying a pale
+    # rectangular background into Leaflet image overlays.
+    aoi_mask = geometry_mask(
+        b_wgs84.geometry,
+        out_shape=(web_h, web_w),
+        transform=web_transform,
+        invert=True,
+    )
+    valid_mask = (elev_raw > 0) & (elev_raw < 4000) & aoi_mask
 
     elev_clean = np.where(valid_mask, elev_raw, np.nan)
 

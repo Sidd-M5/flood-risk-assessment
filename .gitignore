@@ -11,6 +11,7 @@ env/
 # Environment/secrets
 .env
 .env.*
+!.env.example
 
 # IDE
 .vscode/
@@ -23,6 +24,8 @@ Thumbs.db
 # Build/cache
 build/
 dist/
+node_modules/
+.vite/
 
 # Logs
 *.log
