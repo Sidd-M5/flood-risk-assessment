@@ -251,10 +251,10 @@ function RasterMap({
     });
     map.current = instance;
 
-    // Basemap: CartoDB Positron for clean cartographic contrast
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+    // Free OpenStreetMap basemap tiles (no API key required)
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
-      attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
+      attribution: "&copy; OpenStreetMap contributors",
     }).addTo(instance);
 
     Promise.all([
