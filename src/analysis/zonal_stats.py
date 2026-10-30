@@ -17,7 +17,6 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import joblib
-import shap
 
 from reportlab.lib.pagesizes import letter
 from reportlab.lib import colors
@@ -220,7 +219,8 @@ def compute_zonal_report(geojson_geom: dict, sample_limit: int = 2000) -> Dict[s
         dummies_s = [(lu_s == c).astype(np.float32) for c in CFG["lulc_classes"]]
         X_local = np.column_stack([e_s, s_s, h_s, dr_s, rj_s, rm_s, nd_s] + dummies_s)
         
-        # Fast SHAP TreeExplainer
+        # Fast SHAP TreeExplainer (imported on demand)
+        import shap
         explainer = shap.TreeExplainer(best_model)
         shap_vals = explainer.shap_values(X_local)
         if isinstance(shap_vals, list):

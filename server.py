@@ -132,4 +132,10 @@ if frontend_dist.exists():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("server:app", host=CFG["server_host"], port=CFG["server_port"], reload=True)
+    print("=" * 66)
+    print("  GeoAI Flood Susceptibility Mapping Server")
+    print(f"  Web Dashboard: http://localhost:{CFG['server_port']}")
+    print(f"  API Docs:      http://localhost:{CFG['server_port']}/docs")
+    print("  Press Ctrl+C to terminate.")
+    print("=" * 66)
+    uvicorn.run("server:app", host=CFG["server_host"], port=CFG["server_port"], reload=False)
