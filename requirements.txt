@@ -1,7 +1,31 @@
+# Core geo / raster
 rasterio>=1.3
-geopandas>=0.14
-shapely>=2.0
+geopandas>=1.2
+shapely>=2.1
+pyproj>=3.7
+
+# Numerical / data
 numpy>=1.24
-matplotlib>=3.7
-Pillow>=10.0
+pandas>=2.2
 scipy>=1.11
+
+# Machine learning
+scikit-learn>=1.9
+xgboost>=3.4
+shap>=0.54
+joblib>=1.4
+
+# Visualisation (server-side)
+matplotlib>=3.11
+Pillow>=10.0
+
+# Web server
+fastapi>=0.162
+uvicorn>=0.54
+
+# PDF generation (server-side)
+reportlab>=5.0
+fpdf2>=2.8
+
+# Dev utilities (already present in env)
+# tqdm, cloudpickle, packaging – pulled in transitively

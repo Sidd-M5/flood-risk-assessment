@@ -1,0 +1,17 @@
+[
+  "elevation",
+  "slope",
+  "hand",
+  "dist_river",
+  "rain_jjas",
+  "rain_max1d",
+  "ndvi",
+  "lulc_10",
+  "lulc_20",
+  "lulc_30",
+  "lulc_40",
+  "lulc_50",
+  "lulc_60",
+  "lulc_80",
+  "lulc_90"
+]

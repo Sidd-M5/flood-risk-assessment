@@ -42,3 +42,8 @@ Data/Rivers/
 *.shx
 *.prj
 *.cpg
+
+# Model weights & generated reports
+*.joblib
+Processed/reports/
+Data/
