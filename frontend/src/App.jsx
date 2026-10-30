@@ -15,7 +15,6 @@ import {
 import { Line, Bar, Doughnut } from "react-chartjs-2";
 import { apiUrl, getLayerJson, layerUrl, fetchMetrics, postAreaReport } from "./api";
 
-// Register Chart.js components
 ChartJS.register(
   CategoryScale,
   LinearScale,
@@ -28,88 +27,88 @@ ChartJS.register(
   Legend
 );
 
-// Unified Layer Catalog
 const layerSets = {
-  // Machine Learning & Baseline Susceptibility Maps
-  rf_model: {
+  rf: {
     category: "susceptibility",
     label: "Random Forest (Best ML)",
     subtitle: "High-resolution multi-factor ML susceptibility model",
     risk: layerUrl("susceptibility_rf.png"),
+    continuous: layerUrl("susceptibility_rf.png"),
     unit: "flood susceptibility probability",
   },
-  xgb_model: {
+  xgboost: {
     category: "susceptibility",
     label: "XGBoost Classifier",
     subtitle: "Gradient boosted decision tree flood susceptibility",
     risk: layerUrl("susceptibility_xgboost.png"),
+    continuous: layerUrl("susceptibility_xgboost.png"),
     unit: "flood susceptibility probability",
   },
-  mcda_model: {
+  mcda: {
     category: "susceptibility",
     label: "AHP MCDA Baseline",
     subtitle: "Saaty Analytical Hierarchy Process weighted overlay",
     risk: layerUrl("susceptibility_mcda.png"),
+    continuous: layerUrl("susceptibility_mcda.png"),
     unit: "AHP multi-criteria susceptibility index",
   },
-  // Terrain & Environmental Factors
+  combined: {
+    category: "susceptibility",
+    label: "Combined susceptibility",
+    subtitle: "MCDA synthesis of the three available parameters",
+    risk: layerUrl("combined_risk.png"),
+    continuous: layerUrl("combined_risk_continuous.png"),
+    unit: "weighted susceptibility score",
+  },
   elevation: {
     category: "factor",
-    label: "Elevation & Terrain",
-    subtitle: "Copernicus 30m Digital Elevation Model",
+    label: "Elevation & terrain",
+    subtitle: "Low-lying terrain and landform context",
     risk: layerUrl("elevation_risk.png"),
     continuous: layerUrl("elevation_continuous.png"),
     hillshade: layerUrl("elevation_hillshade.png"),
     extra: layerUrl("slope_continuous.png"),
     unit: "metres above sea level",
   },
-  slope: {
-    category: "factor",
-    label: "Terrain Slope",
-    subtitle: "Topographical slope derived from DEM",
-    risk: layerUrl("slope_risk.png"),
-    continuous: layerUrl("slope_continuous.png"),
-    unit: "slope in degrees",
-  },
-  hand: {
-    category: "factor",
-    label: "HAND (Drainage Height)",
-    subtitle: "Height Above Nearest Drainage",
-    risk: layerUrl("hand_continuous.png"),
-    continuous: layerUrl("hand_continuous.png"),
-    unit: "vertical distance to drainage (metres)",
-  },
-  river: {
-    category: "factor",
-    label: "Distance to River",
-    subtitle: "HydroRIVERS proximity exposure surface",
-    risk: layerUrl("river_proximity_risk.png"),
-    continuous: layerUrl("river_distance_continuous.png"),
-    unit: "distance from river channel (metres)",
-  },
   rainfall: {
     category: "factor",
-    label: "Monsoon Rainfall",
-    subtitle: "CHIRPS monsoon precipitation",
+    label: "Monsoon rainfall",
+    subtitle: "Rainfall intensity and relative rainfall susceptibility",
     risk: layerUrl("rainfall_risk.png"),
     continuous: layerUrl("rainfall_continuous.png"),
     unit: "millimetres (June–September)",
   },
+  river: {
+    category: "factor",
+    label: "River proximity",
+    subtitle: "Distance to river channels and associated exposure",
+    risk: layerUrl("river_proximity_risk.png"),
+    continuous: layerUrl("river_distance_continuous.png"),
+    unit: "distance from a river (metres)",
+  },
+  hand: {
+    category: "factor",
+    label: "HAND (Drainage height)",
+    subtitle: "Height Above Nearest Drainage relative topography",
+    risk: layerUrl("hand_continuous.png"),
+    continuous: layerUrl("hand_continuous.png"),
+    unit: "metres above drainage channel",
+  },
   ndvi: {
     category: "factor",
-    label: "NDVI (Vegetation Index)",
-    subtitle: "Sentinel-2 Normalized Difference Vegetation Index",
+    label: "NDVI (Vegetation index)",
+    subtitle: "Sentinel-2 seasonal vegetation index",
     risk: layerUrl("ndvi_continuous.png"),
     continuous: layerUrl("ndvi_continuous.png"),
     unit: "vegetation index (-1 to 1)",
   },
   lulc: {
     category: "factor",
-    label: "LULC (Land Cover)",
-    subtitle: "ESA WorldCover 10m Land Use & Land Cover",
+    label: "LULC (Land cover)",
+    subtitle: "ESA WorldCover 10m land cover classification",
     risk: layerUrl("lulc_discrete.png"),
     continuous: layerUrl("lulc_discrete.png"),
-    unit: "discrete land use class",
+    unit: "land cover class",
   },
 };
 
@@ -137,7 +136,7 @@ function SplashScreen({ onFinish }) {
       <div className="splash-orbit" />
       <Logo compact />
       <p>GeoAI Flood Risk</p>
-      <span>Multi-Model Flood Susceptibility System</span>
+      <span>Mapping flood susceptibility</span>
       <button onClick={onFinish}>Skip intro</button>
     </div>
   );
@@ -146,10 +145,10 @@ function SplashScreen({ onFinish }) {
 function Header({ active, onNavigate }) {
   const nav = [
     ["home", "Home"],
-    ["explorer", "Map Explorer"],
-    ["report", "Area Report"],
-    ["insights", "Model Insights"],
-    ["about", "About & Sources"],
+    ["explorer", "Map explorer"],
+    ["area_report", "Area report (Polygon)"],
+    ["point_report", "Point report"],
+    ["insights", "Model insights"],
   ];
   return (
     <header className="site-header">
@@ -174,9 +173,11 @@ function Header({ active, onNavigate }) {
 function Footer({ onNavigate }) {
   return (
     <footer className="site-footer">
-      <button onClick={() => onNavigate("about")}>About & Sources</button>
-      <p>© {new Date().getFullYear()} <strong>GeoAI Decision-Support System</strong></p>
-      <span>Lakhimpur & Dhemaji, Assam</span>
+      <button onClick={() => onNavigate("about")}>About & sources</button>
+      <p>
+        © {new Date().getFullYear()} <strong>A. P. Shah Institute of Technology</strong>
+      </p>
+      <span>GeoAI decision-support dashboard</span>
     </footer>
   );
 }
@@ -184,47 +185,68 @@ function Footer({ onNavigate }) {
 function RiskLegend() {
   return (
     <div className="legend risk-legend">
-      <span><i className="risk-1" />Very Low (&lt;20%)</span>
-      <span><i className="risk-2" />Low (20-40%)</span>
-      <span><i className="risk-3" />Moderate (40-60%)</span>
-      <span><i className="risk-4" />High (60-80%)</span>
-      <span><i className="risk-5" />Very High (&gt;80%)</span>
+      <span><i className="risk-1" />Very low</span>
+      <span><i className="risk-2" />Low</span>
+      <span><i className="risk-3" />Moderate</span>
+      <span><i className="risk-4" />High</span>
+      <span><i className="risk-5" />Very high</span>
     </div>
   );
 }
 
-function ContinuousLegend({ layer, context }) {
+function ContinuousLegend({ layer, context, metrics }) {
   const legend = {
-    elevation: context === "hillshade"
-      ? { className: "legend-hillshade", low: "Shadowed", high: "Illuminated" }
-      : context === "slope"
-        ? { className: "legend-slope", low: "Gentle (0°)", high: "Steep (45°+)" }
-        : { className: "legend-elevation", low: "Low (~50m)", high: "High (~500m+)" },
-    slope: { className: "legend-slope", low: "0° (Flat)", high: "45°+ (Steep)" },
-    hand: { className: "legend-elevation", low: "0m (At drainage)", high: "30m+ (Upland)" },
+    elevation:
+      context === "hillshade"
+        ? { className: "legend-hillshade", low: "Shadowed terrain", high: "Illuminated terrain" }
+        : context === "slope"
+        ? { className: "legend-slope", low: "Gentle slope", high: "Steep slope" }
+        : { className: "legend-elevation", low: "Low elevation", high: "High elevation" },
     rainfall: { className: "legend-rainfall", low: "Lower rainfall", high: "Higher rainfall" },
-    river: { className: "legend-river", low: "Near channel (0m)", high: "Far (5km+)" },
-    ndvi: { className: "legend-elevation", low: "Low vegetation / water", high: "Dense canopy" },
-    lulc: { className: "legend-combined", low: "Water / Wetland", high: "Cropland / Forest" },
+    river: { className: "legend-river", low: "Nearer to river", high: "Farther from river" },
+    combined: { className: "legend-combined", low: "Lower index", high: "Higher index" },
+    rf: { className: "legend-combined", low: "Low probability", high: "High probability" },
+    xgboost: { className: "legend-combined", low: "Low probability", high: "High probability" },
+    mcda: { className: "legend-combined", low: "Lower index", high: "Higher index" },
+    hand: { className: "legend-elevation", low: "0m (At drainage)", high: "30m+ (Upland)" },
+    ndvi: { className: "legend-elevation", low: "Low vegetation", high: "Dense canopy" },
+    lulc: { className: "legend-combined", low: "Water/Wetland", high: "Cropland/Forest" },
   }[layer] || { className: "legend-combined", low: "Low", high: "High" };
+
+  const breaks =
+    layer === "elevation"
+      ? metrics?.dem?.quantile_breaks_m
+      : layer === "rainfall"
+      ? metrics?.rainfall?.quantile_breaks_mm
+      : layer === "river"
+      ? metrics?.rivers?.quantile_breaks_m
+      : null;
 
   return (
     <div className="continuous-key">
       <span>{legend.low}</span>
       <i className={legend.className} />
       <span>{legend.high}</span>
+      {breaks && (
+        <div className="break-values">
+          {breaks.map((value, index) => (
+            <b key={`${value}-${index}`}>
+              {Math.round(value)}
+              {index < breaks.length - 1 && <em />}
+            </b>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
 
 function RasterMap({
   activeLayer,
-  opacity = 0.75,
+  opacity = 0.74,
   onPoint,
   rainfallFrame,
   rainfallMode = "risk",
-  showBoundary = true,
-  showRivers = true,
   historicalYear = null,
   polygonGeoJSON = null,
   onMapClick = null,
@@ -234,8 +256,8 @@ function RasterMap({
   const raster = useRef(null);
   const contextRaster = useRef(null);
   const histRaster = useRef(null);
-  const boundaryLayer = useRef(null);
-  const riversLayer = useRef(null);
+  const labels = useRef(null);
+  const riversRef = useRef(null);
   const drawnPolygonLayer = useRef(null);
   const bounds = useRef(null);
   const pointMarker = useRef(null);
@@ -251,7 +273,7 @@ function RasterMap({
     });
     map.current = instance;
 
-    // Free OpenStreetMap basemap tiles (no API key required)
+    // Standard OpenStreetMap tiles (free, reliable, no watermark)
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: "&copy; OpenStreetMap contributors",
@@ -259,7 +281,7 @@ function RasterMap({
 
     Promise.all([
       getLayerJson("unified_bounds.json"),
-      getLayerJson("districts.geojson").catch(() => getLayerJson("boundary.geojson")),
+      getLayerJson("boundary.geojson"),
       getLayerJson("rivers.geojson"),
     ])
       .then(([extent, boundary, rivers]) => {
@@ -269,15 +291,12 @@ function RasterMap({
           [extent.north, extent.east],
         ];
         instance.fitBounds(bounds.current, { padding: [12, 12] });
-
-        riversLayer.current = L.geoJSON(rivers, {
-          style: { color: "#238d9a", weight: 1.2, opacity: 0.75 },
+        riversRef.current = L.geoJSON(rivers, {
+          style: { color: "#238d9a", weight: 1.1, opacity: 0.75 },
         }).addTo(instance);
-
-        boundaryLayer.current = L.geoJSON(boundary, {
-          style: { color: "#083346", weight: 2.2, fillOpacity: 0.04, fillColor: "#103b4d" },
+        labels.current = L.geoJSON(boundary, {
+          style: { color: "#083346", weight: 2, fillOpacity: 0 },
         }).addTo(instance);
-
         setMapReady(true);
       })
       .catch(() => instance.setView([27.45, 94.38], 9));
@@ -306,20 +325,7 @@ function RasterMap({
     };
   }, [onPoint, onMapClick]);
 
-  // Update vectors visibility
-  useEffect(() => {
-    if (!map.current) return;
-    if (boundaryLayer.current) {
-      if (showBoundary) boundaryLayer.current.addTo(map.current);
-      else boundaryLayer.current.remove();
-    }
-    if (riversLayer.current) {
-      if (showRivers) riversLayer.current.addTo(map.current);
-      else riversLayer.current.remove();
-    }
-  }, [showBoundary, showRivers, mapReady]);
-
-  // Update Drawn Polygon
+  // Update polygon overlay if present
   useEffect(() => {
     if (!map.current) return;
     if (drawnPolygonLayer.current) {
@@ -332,7 +338,7 @@ function RasterMap({
           color: "#e63946",
           weight: 3,
           fillColor: "#e63946",
-          fillOpacity: 0.25,
+          fillOpacity: 0.22,
           dashArray: "4, 6",
         },
       }).addTo(map.current);
@@ -342,7 +348,7 @@ function RasterMap({
     }
   }, [polygonGeoJSON, mapReady]);
 
-  // Update Raster Layers
+  // Update rasters
   useEffect(() => {
     if (!map.current || !bounds.current) return;
     if (raster.current) raster.current.remove();
@@ -353,9 +359,11 @@ function RasterMap({
     if (!item) return;
 
     if (activeLayer === "rainfall" && rainfallFrame && rainfallMode === "continuous") {
-      const rainfallSurface = layerUrl(`rainfall_${rainfallFrame.year}${rainfallFrame.month}_continuous.png`);
+      const rainfallSurface = layerUrl(
+        `rainfall_${rainfallFrame.year}${rainfallFrame.month}_continuous.png`
+      );
       contextRaster.current = L.imageOverlay(rainfallSurface, bounds.current, {
-        opacity: Math.min(opacity, 0.85),
+        opacity: Math.min(opacity, 0.82),
       }).addTo(map.current);
     } else {
       const riskSurface =
@@ -365,10 +373,11 @@ function RasterMap({
       raster.current = L.imageOverlay(riskSurface, bounds.current, { opacity }).addTo(map.current);
     }
 
-    // Historical flood mask overlay
     if (historicalYear) {
       const histUrl = layerUrl(`flood_masks/mask_${historicalYear}.png`);
-      histRaster.current = L.imageOverlay(histUrl, bounds.current, { opacity: 0.7 }).addTo(map.current);
+      histRaster.current = L.imageOverlay(histUrl, bounds.current, { opacity: 0.72 }).addTo(
+        map.current
+      );
     }
 
     raster.current?.bringToBack();
@@ -384,6 +393,64 @@ function RasterMap({
   );
 }
 
+function ComparisonMap({ rasterUrl, label }) {
+  const element = useRef(null);
+  const map = useRef(null);
+  const image = useRef(null);
+  const bounds = useRef(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    const instance = L.map(element.current, {
+      zoomControl: true,
+      scrollWheelZoom: false,
+      attributionControl: true,
+    });
+    map.current = instance;
+    const pane = instance.createPane("rasterPane");
+    pane.style.zIndex = 250;
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors",
+    }).addTo(instance);
+
+    Promise.all([
+      getLayerJson("unified_bounds.json"),
+      getLayerJson("boundary.geojson"),
+      getLayerJson("rivers.geojson"),
+    ]).then(([extent, boundary, rivers]) => {
+      if (!alive) return;
+      bounds.current = [
+        [extent.south, extent.west],
+        [extent.north, extent.east],
+      ];
+      instance.fitBounds(bounds.current, { padding: [8, 8] });
+      L.geoJSON(rivers, { style: { color: "#238d9a", weight: 1, opacity: 0.7 } }).addTo(instance);
+      L.geoJSON(boundary, { style: { color: "#083346", weight: 2, fillOpacity: 0 } }).addTo(
+        instance
+      );
+      setReady(true);
+    });
+    return () => {
+      alive = false;
+      instance.remove();
+      map.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!ready || !map.current || !bounds.current) return;
+    if (image.current) image.current.remove();
+    image.current = L.imageOverlay(rasterUrl, bounds.current, {
+      opacity: 0.82,
+      pane: "rasterPane",
+    }).addTo(map.current);
+  }, [ready, rasterUrl]);
+
+  return <div ref={element} className="comparison-leaflet" aria-label={label} />;
+}
+
 function RainfallTimeline({ frame, setFrame, compact = false }) {
   const months = [
     { value: "06", label: "Jun" },
@@ -395,18 +462,20 @@ function RainfallTimeline({ frame, setFrame, compact = false }) {
 
   useEffect(() => {
     if (!playing) return undefined;
-    const timer = setInterval(() => {
-      setFrame((current) => ({
-        ...current,
-        month: months[(months.findIndex((item) => item.value === current.month) + 1) % months.length].value,
-      }));
-    }, 900);
+    const timer = setInterval(
+      () =>
+        setFrame((current) => ({
+          ...current,
+          month: months[(months.findIndex((item) => item.value === current.month) + 1) % months.length].value,
+        })),
+      900
+    );
     return () => clearInterval(timer);
   }, [playing, setFrame]);
 
   return (
     <div className={`rainfall-timeline ${compact ? "rainfall-timeline--compact" : ""}`}>
-      <span>Monsoon timeline</span>
+      <span>Rainfall timeline</span>
       <div className="year-pills">
         {["2019", "2022", "2024"].map((year) => (
           <button
@@ -421,7 +490,7 @@ function RainfallTimeline({ frame, setFrame, compact = false }) {
       <button
         className="play-button"
         onClick={() => setPlaying((value) => !value)}
-        aria-label={playing ? "Pause" : "Play"}
+        aria-label={playing ? "Pause rainfall playback" : "Play rainfall playback"}
       >
         {playing ? "Ⅱ" : "▶"}
       </button>
@@ -443,13 +512,134 @@ function RainfallTimeline({ frame, setFrame, compact = false }) {
   );
 }
 
-// ==========================================
-// SCREEN 1: HOME
-// ==========================================
+function CompareDialog({ layer, onClose, metrics }) {
+  const [context, setContext] = useState("continuous");
+  const [rainfallFrame, setRainfallFrame] = useState({ year: "2024", month: "06" });
+  const item = layerSets[layer];
+  const contextAsset =
+    layer === "rainfall"
+      ? layerUrl(`rainfall_${rainfallFrame.year}${rainfallFrame.month}_continuous.png`)
+      : context === "hillshade"
+      ? item.hillshade
+      : context === "slope"
+      ? item.extra
+      : item.continuous;
+  const riskAsset =
+    layer === "rainfall"
+      ? layerUrl(`rainfall_${rainfallFrame.year}${rainfallFrame.month}.png`)
+      : item.risk;
+  const contextTitle =
+    context === "hillshade"
+      ? "Hillshade terrain view"
+      : context === "slope"
+      ? "Slope view"
+      : "Continuous measurement";
+  const supportsTerrain = layer === "elevation";
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, []);
+
+  return (
+    <div className="modal-backdrop" role="presentation" onMouseDown={onClose}>
+      <section
+        className="compare-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="compare-title"
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        <div className="modal-heading">
+          <div>
+            <p className="eyebrow">Understand the comparison</p>
+            <h2 id="compare-title">{item.label}: evidence vs. susceptibility</h2>
+          </div>
+          <button className="close-button" onClick={onClose} aria-label="Close comparison">
+            ×
+          </button>
+        </div>
+        <p className="compare-explainer">
+          The left map shows the original geographic measurement. The right map reclassifies that
+          evidence into relative flood susceptibility classes. It is not a prediction of a flood on a
+          specific date.
+        </p>
+        <div className="compare-controls">
+          <label>
+            Left map view{" "}
+            <select value={context} onChange={(e) => setContext(e.target.value)}>
+              <option value="continuous">Continuous measurement</option>
+              {supportsTerrain && <option value="hillshade">Hillshade terrain</option>}
+              {supportsTerrain && <option value="slope">Slope</option>}
+            </select>
+          </label>
+          <span>Right map: relative risk classification</span>
+          {layer === "rainfall" && (
+            <RainfallTimeline frame={rainfallFrame} setFrame={setRainfallFrame} compact />
+          )}
+        </div>
+        <div className="comparison-grid">
+          <article>
+            <div className="map-label">
+              <strong>{contextTitle}</strong>
+              <span>
+                {context === "hillshade"
+                  ? "Terrain illumination; not a risk score"
+                  : context === "slope"
+                  ? "Slope steepness; not a risk score"
+                  : item.unit}
+              </span>
+            </div>
+            <ComparisonMap rasterUrl={contextAsset} label={`${contextTitle} for ${item.label}`} />
+            <ContinuousLegend layer={layer} context={context} metrics={metrics} />
+          </article>
+          <article>
+            <div className="map-label">
+              <strong>Relative flood susceptibility</strong>
+              <span>
+                {layer === "rainfall"
+                  ? "Matching selected month, reclassified into five classes"
+                  : "Reclassified from the study parameter"}
+              </span>
+            </div>
+            <ComparisonMap rasterUrl={riskAsset} label={`${item.label} susceptibility classes`} />
+            <RiskLegend />
+          </article>
+        </div>
+        <p className="method-note">
+          How to read it: continuous maps preserve variation in the measured data; classed maps group
+          that variation into five interpretable levels. Hillshade only helps you see relief, while
+          slope describes steepness.
+        </p>
+      </section>
+    </div>
+  );
+}
+
 function HomeScreen({ metrics, onNavigate }) {
-  const bestModel = metrics?.best_model || "Random Forest";
-  const spatialAuc = metrics?.comparison_table?.spatial_test?.["Random Forest"]?.auc || "0.876";
-  const highRiskPct = metrics?.comparison_table?.spatial_test?.["Random Forest"]?.f1 || "0.831";
+  const stats = metrics
+    ? [
+        [
+          `${metrics?.comparison_table?.spatial_test?.["Random Forest"]?.auc || "0.876"} AUC`,
+          "Random Forest held-out spatial test AUC.",
+        ],
+        [
+          `${Math.round(metrics.rainfall?.mean_monsoon_mm || 1773).toLocaleString()} mm`,
+          "mean June–September rainfall across analysis years.",
+        ],
+        [
+          `${metrics.river?.pct_within_1km || "91.1"}%`,
+          "of mapped area lies within 1 km of a river.",
+        ],
+      ]
+    : [
+        ["—", "Loading study statistics"],
+        ["—", "Loading study statistics"],
+        ["—", "Loading study statistics"],
+      ];
 
   return (
     <section className="home-screen">
@@ -459,88 +649,106 @@ function HomeScreen({ metrics, onNavigate }) {
         <span />
       </div>
       <div className="hero-content">
-        <p className="eyebrow">GeoAI Decision-Support System</p>
+        <p className="eyebrow">Decision-support dashboard</p>
         <h1>
-          Flood Susceptibility Mapping
+          Mapping where floods are
           <br />
-          Lakhimpur & Dhemaji, Assam
+          most likely to strike.
         </h1>
         <p className="hero-copy">
-          High-resolution machine learning flood susceptibility mapping across the flood-prone Upper
-          Brahmaputra alluvial plains using Copernicus DEM, HydroRIVERS, CHIRPS, and Sentinel-2.
+          A geospatial decision-support tool for understanding flood susceptibility across Lakhimpur
+          and Dhemaji through high-resolution terrain, monsoon rainfall, and river proximity.
         </p>
         <div className="stat-row">
-          <article className="stat-card">
-            <span className="stat-icon">★</span>
-            <div>
-              <strong>{spatialAuc} AUC</strong>
-              <p>Held-out spatial test AUC ({bestModel})</p>
-            </div>
-          </article>
-          <article className="stat-card">
-            <span className="stat-icon">☁</span>
-            <div>
-              <strong>33 m Grid</strong>
-              <p>0.0003° resolution across 33+ million pixels</p>
-            </div>
-          </article>
-          <article className="stat-card">
-            <span className="stat-icon">≋</span>
-            <div>
-              <strong>13 Years</strong>
-              <p>2014–2026 satellite historical flood inventory</p>
-            </div>
-          </article>
+          {stats.map(([value, caption], index) => (
+            <article className="stat-card" key={caption}>
+              <span className="stat-icon">{["★", "☂", "≋"][index]}</span>
+              <div>
+                <strong>{value}</strong>
+                <p>{caption}</p>
+              </div>
+            </article>
+          ))}
         </div>
         <div style={{ display: "flex", gap: "14px", marginTop: "10px" }}>
           <button className="primary-action" onClick={() => onNavigate("explorer")}>
-            Explore Map Layers <span>→</span>
+            Explore the flood maps <span>→</span>
           </button>
-          <button className="secondary-action" onClick={() => onNavigate("report")}>
+          <button className="secondary-action" onClick={() => onNavigate("area_report")}>
             Custom Area Report <span>↗</span>
           </button>
         </div>
       </div>
       <aside className="home-note">
-        <span>i</span> Multi-model outputs (Random Forest, XGBoost, AHP MCDA), factor layers, and custom polygon reports are available.
+        <span>i</span> Machine Learning models (Random Forest, XGBoost), AHP MCDA baseline, and 13
+        years of historical satellite flood maps are available.
       </aside>
     </section>
   );
 }
 
-// ==========================================
-// SCREEN 2: MAP EXPLORER
-// ==========================================
 function ExplorerScreen({ metrics }) {
-  const [activeLayer, setActiveLayer] = useState("rf_model");
-  const [opacity, setOpacity] = useState(0.75);
+  const [activeLayer, setActiveLayer] = useState("rf");
+  const [opacity, setOpacity] = useState(0.74);
+  const [compare, setCompare] = useState(false);
   const [rainfallFrame, setRainfallFrame] = useState({ year: "2024", month: "06" });
   const [rainfallView, setRainfallView] = useState("risk");
-  const [showBoundary, setShowBoundary] = useState(true);
-  const [showRivers, setShowRivers] = useState(true);
   const [historicalYear, setHistoricalYear] = useState(null);
   const [selectedPoint, setSelectedPoint] = useState(null);
+  const [pointGrid, setPointGrid] = useState(null);
+
+  useEffect(() => {
+    getLayerJson("point_data_grid.json")
+      .then(setPointGrid)
+      .catch(() => setPointGrid(null));
+  }, []);
 
   const item = layerSets[activeLayer];
+  const isMonthlyRainfall = activeLayer === "rainfall" && rainfallView === "monthly";
+
+  const pointValues = useMemo(() => {
+    if (!selectedPoint || !pointGrid) return null;
+    const { south, west, north, east } = pointGrid.bounds;
+    const col = Math.max(
+      0,
+      Math.min(
+        pointGrid.sampleWidth - 1,
+        Math.round(((selectedPoint.lng - west) / (east - west)) * (pointGrid.sampleWidth - 1))
+      )
+    );
+    const row = Math.max(
+      0,
+      Math.min(
+        pointGrid.sampleHeight - 1,
+        Math.round(((north - selectedPoint.lat) / (north - south)) * (pointGrid.sampleHeight - 1))
+      )
+    );
+    const values = pointGrid.data[row]?.[col];
+    return values && !values.every((value) => value === null || value === 0) ? values : null;
+  }, [selectedPoint, pointGrid]);
 
   return (
     <section className="screen explorer-screen">
       <div className="screen-intro">
         <div>
-          <p className="eyebrow">Interactive Geo-Viewer</p>
-          <h1>Multi-Model Flood Evidence</h1>
+          <p className="eyebrow">Interactive layers</p>
+          <h1>Explore the flood evidence</h1>
           <p>
-            Toggle between trained ML models (Random Forest, XGBoost), AHP MCDA baseline, individual environmental
-            factors, and 13 years of historical flood masks (2014–2026).
+            Compare machine learning susceptibility maps (Random Forest, XGBoost), AHP MCDA baseline,
+            and individual environmental factors. Use the comparison modal to inspect continuous
+            measurements against risk classes.
           </p>
         </div>
+        <button className="secondary-action" onClick={() => setCompare(true)}>
+          Compare map views <span>↗</span>
+        </button>
       </div>
 
       <div className="explorer-layout">
         <aside className="layer-panel">
           <p className="panel-kicker">SUSCEPTIBILITY MODELS</p>
-          {["rf_model", "xgb_model", "mcda_model"].map((key) => {
-            const l = layerSets[key];
+          {["rf", "xgboost", "mcda", "combined"].map((key) => {
+            const val = layerSets[key];
             return (
               <button
                 key={key}
@@ -550,17 +758,17 @@ function ExplorerScreen({ metrics }) {
                   setHistoricalYear(null);
                 }}
               >
-                <strong>{l.label}</strong>
-                <small>{l.subtitle}</small>
+                <strong>{val.label}</strong>
+                <small>{val.subtitle}</small>
               </button>
             );
           })}
 
-          <p className="panel-kicker" style={{ marginTop: "18px" }}>
-            ENVIRONMENTAL & TERRAIN FACTORS
+          <p className="panel-kicker" style={{ marginTop: "16px" }}>
+            TERRAIN & ENVIRONMENTAL FACTORS
           </p>
-          {["elevation", "slope", "hand", "river", "rainfall", "ndvi", "lulc"].map((key) => {
-            const l = layerSets[key];
+          {["elevation", "rainfall", "river", "hand", "ndvi", "lulc"].map((key) => {
+            const val = layerSets[key];
             return (
               <button
                 key={key}
@@ -570,67 +778,49 @@ function ExplorerScreen({ metrics }) {
                   setHistoricalYear(null);
                 }}
               >
-                <strong>{l.label}</strong>
-                <small>{l.subtitle}</small>
+                <strong>{val.label}</strong>
+                <small>{val.subtitle}</small>
               </button>
             );
           })}
 
-          <p className="panel-kicker" style={{ marginTop: "18px" }}>
-            HISTORICAL FLOOD INVENTORY
+          <p className="panel-kicker" style={{ marginTop: "16px" }}>
+            YEARLY FLOOD MAPS (2014–2026)
           </p>
-          <div style={{ padding: "0 6px" }}>
-            <label style={{ fontSize: "12px", color: "#365361", fontWeight: "600", display: "block", marginBottom: "6px" }}>
-              Yearly Flood Mask (2014–2026)
-            </label>
+          <div style={{ padding: "0 4px" }}>
             <select
               value={historicalYear || ""}
               onChange={(e) => setHistoricalYear(e.target.value ? Number(e.target.value) : null)}
-              style={{ width: "100%", padding: "7px", borderRadius: "5px", border: "1px solid #b9d2cf" }}
+              style={{
+                width: "100%",
+                padding: "8px",
+                borderRadius: "5px",
+                border: "1px solid #b9d2cf",
+                fontSize: "12px",
+              }}
             >
-              <option value="">None (Turn off historical mask)</option>
+              <option value="">Off (No historical flood mask)</option>
               {Array.from({ length: 13 }, (_, i) => 2014 + i).map((yr) => (
                 <option key={yr} value={yr}>
-                  {yr} Flood Inundation Map
+                  {yr} Satellite Inundation Mask
                 </option>
               ))}
             </select>
           </div>
 
-          <p className="panel-kicker" style={{ marginTop: "18px" }}>
-            LAYER CONTROLS
-          </p>
-          <div className="control-block" style={{ border: 0, padding: 0, margin: "0 4px" }}>
+          <div className="control-block">
             <label htmlFor="opacity">
-              Layer Opacity <output>{Math.round(opacity * 100)}%</output>
+              {isMonthlyRainfall ? "Monthly surface opacity" : "Risk layer opacity"}
+              <output>{Math.round(opacity * 100)}%</output>
             </label>
             <input
               id="opacity"
               type="range"
-              min="15"
+              min="20"
               max="95"
               value={opacity * 100}
               onChange={(e) => setOpacity(Number(e.target.value) / 100)}
             />
-          </div>
-
-          <div style={{ marginTop: "14px", display: "flex", flexDirection: "column", gap: "8px" }}>
-            <label style={{ fontSize: "12px", display: "flex", alignItems: "center", gap: "6px", color: "#365361", cursor: "pointer" }}>
-              <input
-                type="checkbox"
-                checked={showBoundary}
-                onChange={(e) => setShowBoundary(e.target.checked)}
-              />
-              Show District Boundaries
-            </label>
-            <label style={{ fontSize: "12px", display: "flex", alignItems: "center", gap: "6px", color: "#365361", cursor: "pointer" }}>
-              <input
-                type="checkbox"
-                checked={showRivers}
-                onChange={(e) => setShowRivers(e.target.checked)}
-              />
-              Show River Network
-            </label>
           </div>
 
           {activeLayer === "rainfall" && (
@@ -640,70 +830,245 @@ function ExplorerScreen({ metrics }) {
                   className={rainfallView === "risk" ? "chosen" : ""}
                   onClick={() => setRainfallView("risk")}
                 >
-                  Risk Classes
+                  Risk classes
                 </button>
                 <button
                   className={rainfallView === "monthly" ? "chosen" : ""}
                   onClick={() => setRainfallView("monthly")}
                 >
-                  Monthly Surface
+                  Monthly rainfall
                 </button>
               </div>
               <RainfallTimeline frame={rainfallFrame} setFrame={setRainfallFrame} />
+              <small>
+                {isMonthlyRainfall
+                  ? "Monthly CHIRPS rainfall surface: dark blue represents higher rainfall."
+                  : "The matching monthly five-class susceptibility layer plays with the timeline."}
+              </small>
             </div>
           )}
 
           <div className="map-key">
-            <b>{item.category === "susceptibility" ? "Susceptibility Classes" : `${item.label} Legend`}</b>
-            {item.category === "susceptibility" ? (
-              <RiskLegend />
+            {isMonthlyRainfall ? (
+              <>
+                <b>Rainfall intensity</b>
+                <ContinuousLegend layer="rainfall" metrics={metrics} />
+              </>
             ) : (
-              <ContinuousLegend layer={activeLayer} />
+              <>
+                <b>Risk index — relative susceptibility</b>
+                <RiskLegend />
+              </>
             )}
             {historicalYear && (
-              <div style={{ marginTop: "10px", fontSize: "11px", color: "#0066cc", display: "flex", alignItems: "center", gap: "6px" }}>
-                <span style={{ display: "inline-block", width: "12px", height: "12px", background: "#1e90ff", borderRadius: "2px" }} />
+              <div
+                style={{
+                  marginTop: "8px",
+                  fontSize: "11px",
+                  color: "#0066cc",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "6px",
+                }}
+              >
+                <span
+                  style={{
+                    display: "inline-block",
+                    width: "12px",
+                    height: "12px",
+                    background: "#1e90ff",
+                    borderRadius: "2px",
+                  }}
+                />
                 <span>Observed Flooded ({historicalYear})</span>
               </div>
             )}
           </div>
+
+          {selectedPoint && (
+            <div className="selection-summary">
+              <b>Selected location</b>
+              <span>
+                {selectedPoint.lat.toFixed(4)}° N, {selectedPoint.lng.toFixed(4)}° E
+              </span>
+              {pointValues ? (
+                <>
+                  <span>{Number(pointValues[0]).toFixed(1)} m elevation</span>
+                  <span>{Math.round(pointValues[2]).toLocaleString()} mm rainfall</span>
+                  <span>{Math.round(pointValues[6]).toLocaleString()} m from river</span>
+                </>
+              ) : (
+                <span>Inside study grid</span>
+              )}
+            </div>
+          )}
         </aside>
 
         <div className="map-frame">
           <div className="map-title">
             <div>
-              <p>{item.label}</p>
-              <span>{item.subtitle}</span>
+              <p>{isMonthlyRainfall ? `Monthly rainfall — ${rainfallFrame.year}` : item.label}</p>
+              <span>
+                {isMonthlyRainfall
+                  ? "CHIRPS rainfall surface; use the timeline to change month"
+                  : item.subtitle}
+              </span>
             </div>
-            <span className="live-dot">Active Surface</span>
+            <span className="live-dot">Interactive layer</span>
           </div>
           <RasterMap
             activeLayer={activeLayer}
             opacity={opacity}
             rainfallFrame={activeLayer === "rainfall" ? rainfallFrame : undefined}
             rainfallMode={rainfallView === "monthly" ? "continuous" : "risk"}
-            showBoundary={showBoundary}
-            showRivers={showRivers}
             historicalYear={historicalYear}
             onPoint={setSelectedPoint}
           />
           <div className="map-caption">
-            Use the left parameter panel to toggle between models, terrain variables, and yearly flood maps.
-            {selectedPoint && (
-              <span style={{ marginLeft: "12px", fontWeight: "600", color: "#166a70" }}>
-                Clicked: {selectedPoint.lat.toFixed(4)}°N, {selectedPoint.lng.toFixed(4)}°E
-              </span>
-            )}
+            Click a map location to read its processed values. Open comparison to inspect the
+            continuous source surface, hillshade, or slope where applicable.
           </div>
         </div>
+      </div>
+
+      {compare && (
+        <CompareDialog
+          layer={activeLayer}
+          onClose={() => setCompare(false)}
+          metrics={metrics}
+        />
+      )}
+    </section>
+  );
+}
+
+function PointReportScreen() {
+  const [point, setPoint] = useState(null);
+  const [grid, setGrid] = useState(null);
+
+  useEffect(() => {
+    getLayerJson("point_data_grid.json")
+      .then(setGrid)
+      .catch(() => setGrid(null));
+  }, []);
+
+  const report = useMemo(() => {
+    if (!point || !grid) return null;
+    const { south, west, north, east } = grid.bounds;
+    const col = Math.max(
+      0,
+      Math.min(
+        grid.sampleWidth - 1,
+        Math.round(((point.lng - west) / (east - west)) * (grid.sampleWidth - 1))
+      )
+    );
+    const row = Math.max(
+      0,
+      Math.min(
+        grid.sampleHeight - 1,
+        Math.round(((north - point.lat) / (north - south)) * (grid.sampleHeight - 1))
+      )
+    );
+    const values = grid.data[row]?.[col];
+    if (!values || values.every((value) => value === null || value === 0)) return null;
+    return {
+      elevation: values[0],
+      rainfall: values[2],
+      proximity: values[6],
+      riskClass: values[11],
+      score: values[12],
+    };
+  }, [point, grid]);
+
+  const downloadReport = () => {
+    if (!point || !report) return;
+    const risks = ["Very low", "Low", "Moderate", "High", "Very high"];
+    const risk = risks[Math.max(0, Math.min(4, Math.round(report.riskClass) - 1))];
+    const html = `<!doctype html><html><head><title>GeoAI Location Report</title><style>body{font:15px Arial;color:#123342;margin:44px;max-width:800px}header{border-bottom:4px solid #168584;padding-bottom:18px}h1{font:32px Georgia;margin:0;color:#0b3445}h2{font:20px Georgia;color:#0b3445;margin-top:32px}.tag{display:inline-block;background:#e4f5f2;color:#127573;padding:7px 10px;border-radius:14px;font-weight:bold}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.item{border:1px solid #cbdcda;padding:15px;border-radius:7px}.label{display:block;color:#607a83;font-size:12px;text-transform:uppercase}.value{font-size:22px;font-weight:bold;margin-top:5px}footer{margin-top:38px;border-top:1px solid #cbdcda;padding-top:14px;color:#607a83;font-size:12px}</style></head><body><header><h1>GeoAI Flood Susceptibility</h1><p>Lakhimpur & Dhemaji · Upper Brahmaputra Basin</p><span class="tag">Relative susceptibility: ${risk}</span></header><h2>Selected location</h2><p>${point.lat.toFixed(5)}° N, ${point.lng.toFixed(5)}° E</p><div class="grid"><div class="item"><span class="label">Elevation</span><div class="value">${Number(report.elevation).toFixed(1)} m</div></div><div class="item"><span class="label">Monsoon rainfall</span><div class="value">${Math.round(report.rainfall).toLocaleString()} mm</div></div><div class="item"><span class="label">Nearest river</span><div class="value">${Math.round(report.proximity).toLocaleString()} m</div></div><div class="item"><span class="label">MCDA score</span><div class="value">${Number(report.score).toFixed(3)}</div></div></div><h2>Interpretation</h2><p>This location-level result is sampled from the processed project grid. It communicates relative susceptibility from elevation, monsoon rainfall and river proximity, and is not an official flood warning or a prediction of event timing.</p><footer>Prepared by GeoAI Flood Risk dashboard · ${new Date().toLocaleDateString()}<br>North Lakhimpur College (Autonomous)</footer></body></html>`;
+    const anchor = document.createElement("a");
+    anchor.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+    anchor.download = "geoai-location-report.html";
+    anchor.click();
+    URL.revokeObjectURL(anchor.href);
+  };
+
+  return (
+    <section className="screen report-screen">
+      <div className="screen-intro">
+        <div>
+          <p className="eyebrow">Location query</p>
+          <h1>Point report</h1>
+          <p>
+            Click an area on the combined susceptibility map. The report reads the actual processed
+            grid cell for terrain, rainfall, river distance, and MCDA class.
+          </p>
+        </div>
+      </div>
+      <div className="report-layout">
+        <div className="map-frame report-map">
+          <RasterMap activeLayer="combined" opacity={0.68} onPoint={setPoint} />
+          <div className="map-caption">
+            Click a location within the study boundary. A red location marker will remain visible
+            while you review the report.
+          </div>
+        </div>
+        <aside className="report-card">
+          {report ? (
+            <>
+              <p className="eyebrow">Selected area</p>
+              <h2>Local flood context</h2>
+              <p className="coordinates">
+                {point.lat.toFixed(5)}° N, {point.lng.toFixed(5)}° E
+              </p>
+              <dl>
+                <div>
+                  <dt>Terrain context</dt>
+                  <dd>{Number(report.elevation).toFixed(1)} m elevation</dd>
+                </div>
+                <div>
+                  <dt>Rainfall context</dt>
+                  <dd>{Math.round(report.rainfall).toLocaleString()} mm monsoon rainfall</dd>
+                </div>
+                <div>
+                  <dt>River context</dt>
+                  <dd>{Math.round(report.proximity).toLocaleString()} m to nearest river</dd>
+                </div>
+                <div>
+                  <dt>Combined class</dt>
+                  <dd>
+                    {
+                      ["Very low", "Low", "Moderate", "High", "Very high"][
+                        Math.max(0, Math.min(4, Math.round(report.riskClass) - 1))
+                      ]
+                    }
+                  </dd>
+                </div>
+              </dl>
+              <p className="report-disclaimer">
+                Values come from the project’s processed sample grid. They are decision-support
+                context, not field measurements or an official warning.
+              </p>
+              <button className="primary-action" onClick={downloadReport}>
+                Download report
+              </button>
+            </>
+          ) : (
+            <>
+              <span className="empty-icon">⌖</span>
+              <h2>Select an area</h2>
+              <p>
+                {grid
+                  ? "Click within the study boundary to read the processed values at that location."
+                  : "Loading processed point-grid values…"}
+              </p>
+            </>
+          )}
+        </aside>
       </div>
     </section>
   );
 }
 
-// ==========================================
-// SCREEN 3: AREA REPORT (POLYGON QUERY + PDF)
-// ==========================================
 function AreaReportScreen() {
   const [drawingMode, setDrawingMode] = useState(false);
   const [drawnPoints, setDrawnPoints] = useState([]);
@@ -713,7 +1078,6 @@ function AreaReportScreen() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
 
-  // Load district boundaries for quick selection
   useEffect(() => {
     getLayerJson("districts.geojson")
       .then(setDistrictsGeo)
@@ -727,7 +1091,6 @@ function AreaReportScreen() {
     setDrawnPoints(updated);
 
     if (updated.length >= 3) {
-      // Form closed polygon for preview
       setActiveGeoJSON({
         type: "Polygon",
         coordinates: [[...updated, updated[0]]],
@@ -785,7 +1148,6 @@ function AreaReportScreen() {
     }
   };
 
-  // Prepare Chart.js data
   const classDonutData = useMemo(() => {
     if (!reportResult?.report?.class_distribution) return null;
     const dist = reportResult.report.class_distribution;
@@ -794,7 +1156,7 @@ function AreaReportScreen() {
       datasets: [
         {
           data: dist.map((d) => d.percentage),
-          backgroundColor: ["#1b7a6b", "#8cb369", "#e9c46a", "#c97a2e", "#a63a2e"],
+          backgroundColor: ["#187267", "#87ae69", "#e9c66b", "#d38a30", "#bb4b3b"],
           borderWidth: 1,
         },
       ],
@@ -817,22 +1179,6 @@ function AreaReportScreen() {
     };
   }, [reportResult]);
 
-  const elevationHistData = useMemo(() => {
-    if (!reportResult?.report?.elevation_histogram) return null;
-    const hist = reportResult.report.elevation_histogram;
-    return {
-      labels: hist.map((h) => h.bin),
-      datasets: [
-        {
-          label: "Pixel Count",
-          data: hist.map((h) => h.count),
-          backgroundColor: "#5593bf",
-          borderRadius: 3,
-        },
-      ],
-    };
-  }, [reportResult]);
-
   return (
     <section className="screen report-screen">
       <div className="screen-intro">
@@ -840,8 +1186,8 @@ function AreaReportScreen() {
           <p className="eyebrow">Zonal Statistics & Decision Support</p>
           <h1>Area Assessment Report</h1>
           <p>
-            Draw a custom polygon or select an administrative district to extract zonal statistics,
-            latitude-corrected area, local SHAP drivers, terrain histograms, and download a publication-grade PDF.
+            Draw a custom polygon on the map or choose an administrative district to extract zonal
+            statistics, latitude-corrected area, local SHAP drivers, and download a publication-grade PDF.
           </p>
         </div>
       </div>
@@ -880,14 +1226,14 @@ function AreaReportScreen() {
       <div className="report-layout">
         <div className="map-frame report-map">
           <RasterMap
-            activeLayer="rf_model"
-            opacity={0.65}
+            activeLayer="rf"
+            opacity={0.72}
             polygonGeoJSON={activeGeoJSON}
             onMapClick={drawingMode ? handleMapClick : null}
           />
           <div className="map-caption">
             {drawingMode
-              ? `Click on the map to place vertices (${drawnPoints.length} points placed). When finished, click 'Finish Polygon'.`
+              ? `Click on the map to add vertices (${drawnPoints.length} points placed). When finished, click 'Finish Polygon'.`
               : "Active Susceptibility Map overlay. Click 'Draw Custom Polygon' or pick a district above to generate an analysis."}
           </div>
         </div>
@@ -950,12 +1296,11 @@ function AreaReportScreen() {
                 </div>
               </div>
 
-              {/* Susceptibility Donut Chart */}
               <div style={{ marginTop: "18px" }}>
                 <b style={{ fontSize: "13px", display: "block", marginBottom: "8px" }}>
                   Susceptibility Distribution
                 </b>
-                <div style={{ height: "200px", position: "relative" }}>
+                <div style={{ height: "190px", position: "relative" }}>
                   {classDonutData && (
                     <Doughnut
                       data={classDonutData}
@@ -971,12 +1316,11 @@ function AreaReportScreen() {
                 </div>
               </div>
 
-              {/* Top Local Drivers Bar Chart */}
               <div style={{ marginTop: "22px" }}>
                 <b style={{ fontSize: "13px", display: "block", marginBottom: "8px" }}>
                   Top 5 Local Drivers (Local SHAP)
                 </b>
-                <div style={{ height: "180px", position: "relative" }}>
+                <div style={{ height: "170px", position: "relative" }}>
                   {topDriversBarData && (
                     <Bar
                       data={topDriversBarData}
@@ -995,7 +1339,6 @@ function AreaReportScreen() {
                 </div>
               </div>
 
-              {/* Factor comparison table */}
               <div style={{ marginTop: "22px" }}>
                 <b style={{ fontSize: "13px", display: "block", marginBottom: "8px" }}>
                   Local Means vs District Baseline
@@ -1024,30 +1367,6 @@ function AreaReportScreen() {
                 </table>
               </div>
 
-              {/* Elevation Histogram */}
-              <div style={{ marginTop: "22px" }}>
-                <b style={{ fontSize: "13px", display: "block", marginBottom: "8px" }}>
-                  Elevation Distribution (Copernicus DEM)
-                </b>
-                <div style={{ height: "150px", position: "relative" }}>
-                  {elevationHistData && (
-                    <Bar
-                      data={elevationHistData}
-                      options={{
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: { legend: { display: false } },
-                        scales: {
-                          x: { ticks: { font: { size: 8 } } },
-                          y: { ticks: { font: { size: 8 } } },
-                        },
-                      }}
-                    />
-                  )}
-                </div>
-              </div>
-
-              {/* Download PDF button */}
               <div className="download-banner">
                 <div>
                   <p><b>Download Formal Assessment PDF</b></p>
@@ -1074,13 +1393,9 @@ function AreaReportScreen() {
   );
 }
 
-// ==========================================
-// SCREEN 4: MODEL INSIGHTS (EVALUATION & BENCHMARKS)
-// ==========================================
 function InsightsScreen({ metrics }) {
   const [activeShapModel, setActiveShapModel] = useState("rf");
 
-  // Format ROC Curves for Chart.js
   const rocChartData = useMemo(() => {
     if (!metrics?.comparison_table?.spatial_test) return null;
     const rfCurve = metrics.comparison_table.spatial_test["Random Forest"]?.roc_curve || [];
@@ -1092,8 +1407,8 @@ function InsightsScreen({ metrics }) {
         {
           label: `Random Forest (AUC = ${metrics.comparison_table.spatial_test["Random Forest"]?.auc})`,
           data: rfCurve,
-          borderColor: "#1b7a6b",
-          backgroundColor: "#1b7a6b",
+          borderColor: "#187267",
+          backgroundColor: "#187267",
           borderWidth: 2.2,
           pointRadius: 0,
           tension: 0.1,
@@ -1101,8 +1416,8 @@ function InsightsScreen({ metrics }) {
         {
           label: `XGBoost (AUC = ${metrics.comparison_table.spatial_test["XGBoost"]?.auc})`,
           data: xgbCurve,
-          borderColor: "#e76f51",
-          backgroundColor: "#e76f51",
+          borderColor: "#d38a30",
+          backgroundColor: "#d38a30",
           borderWidth: 2.2,
           pointRadius: 0,
           tension: 0.1,
@@ -1131,7 +1446,6 @@ function InsightsScreen({ metrics }) {
     };
   }, [metrics]);
 
-  // Format Feature Importance Bar Chart
   const featImportanceData = useMemo(() => {
     if (!metrics?.feature_importance?.random_forest) return null;
     const rfImp = metrics.feature_importance.random_forest.impurity;
@@ -1175,7 +1489,6 @@ function InsightsScreen({ metrics }) {
       </div>
 
       <div className="insights-full-layout">
-        {/* 1. MODEL COMPARISON TABLE */}
         <article className="insight-section">
           <div className="insight-section-header">
             <h2>Model Performance Comparison (All Three Validations)</h2>
@@ -1202,7 +1515,6 @@ function InsightsScreen({ metrics }) {
                 </tr>
               </thead>
               <tbody>
-                {/* Spatial CV */}
                 <tr>
                   <td rowSpan="3" style={{ fontWeight: "700", background: "#f8fbfa" }}>
                     Spatial CV (5-Fold Block)
@@ -1232,7 +1544,6 @@ function InsightsScreen({ metrics }) {
                   </td>
                 </tr>
 
-                {/* Held-Out Spatial Test */}
                 <tr>
                   <td rowSpan="3" style={{ fontWeight: "700", background: "#f8fbfa" }}>
                     Held-out Spatial Test (20%)
@@ -1264,7 +1575,6 @@ function InsightsScreen({ metrics }) {
                   <td>{compTable?.spatial_test?.MCDA?.accuracy}</td>
                 </tr>
 
-                {/* Temporal Test */}
                 <tr>
                   <td rowSpan="2" style={{ fontWeight: "700", background: "#f8fbfa" }}>
                     Temporal Test (2014-22 → 2023-26)
@@ -1292,12 +1602,10 @@ function InsightsScreen({ metrics }) {
 
           <div className="insights-callout">
             <strong>Temporal Test Methodology & Satellite Coverage:</strong>
-            {metrics?.insights_notes?.temporal_test_explanation ||
-              "Trained on 2014-2022 observations and evaluated on 2023-2026. 2023-2026 flood maps had lower satellite observation coverage, causing lower recall without artificial threshold tuning."}
+            {metrics?.insights_notes?.temporal_test_explanation}
           </div>
         </article>
 
-        {/* 2. ROC CURVES & CONFUSION MATRIX */}
         <article className="insight-section">
           <div className="insight-section-header">
             <h2>ROC Curves & Confusion Matrices (Held-out Spatial Test)</h2>
@@ -1328,7 +1636,6 @@ function InsightsScreen({ metrics }) {
             <div className="chart-box">
               <h3>Confusion Matrices (Threshold = 0.50)</h3>
               <div className="cm-container">
-                {/* RF CM */}
                 <div className="cm-card">
                   <h4>Random Forest (Best)</h4>
                   <table className="cm-table">
@@ -1354,7 +1661,6 @@ function InsightsScreen({ metrics }) {
                   </table>
                 </div>
 
-                {/* XGB CM */}
                 <div className="cm-card">
                   <h4>XGBoost</h4>
                   <table className="cm-table">
@@ -1380,7 +1686,6 @@ function InsightsScreen({ metrics }) {
                   </table>
                 </div>
 
-                {/* MCDA CM */}
                 <div className="cm-card">
                   <h4>AHP MCDA Baseline</h4>
                   <table className="cm-table">
@@ -1410,7 +1715,6 @@ function InsightsScreen({ metrics }) {
           </div>
         </article>
 
-        {/* 3. ABLATION STUDY TABLE */}
         <article className="insight-section">
           <div className="insight-section-header">
             <h2>Feature Ablation Study (Factor Contribution)</h2>
@@ -1442,17 +1746,17 @@ function InsightsScreen({ metrics }) {
                   <td><b>(ii) Without HAND</b></td>
                   <td>Elevation, Slope, Dist River, Rainfall JJAS, Max 1D, NDVI, LULC</td>
                   <td>{ablation?.no_hand?.rf_auc}</td>
-                  <td style={{ color: "#1b7a6b", fontWeight: "700" }}>+{ablation?.no_hand?.rf_auc_delta}</td>
+                  <td style={{ color: "#187267", fontWeight: "700" }}>+{ablation?.no_hand?.rf_auc_delta}</td>
                   <td>{ablation?.no_hand?.xgb_auc}</td>
-                  <td style={{ color: "#1b7a6b", fontWeight: "700" }}>+{ablation?.no_hand?.xgb_auc_delta}</td>
+                  <td style={{ color: "#187267", fontWeight: "700" }}>+{ablation?.no_hand?.xgb_auc_delta}</td>
                 </tr>
                 <tr style={{ background: "#eef6f4" }}>
                   <td><b>(iii) All Features (Full Model)</b></td>
                   <td>All factors + HAND (Drainage Height) + LULC One-Hot</td>
                   <td className="highlight-col">{ablation?.all_features?.rf_auc}</td>
-                  <td style={{ color: "#1b7a6b", fontWeight: "700" }}>+{ablation?.all_features?.rf_auc_delta}</td>
+                  <td style={{ color: "#187267", fontWeight: "700" }}>+{ablation?.all_features?.rf_auc_delta}</td>
                   <td className="highlight-col">{ablation?.all_features?.xgb_auc}</td>
-                  <td style={{ color: "#1b7a6b", fontWeight: "700" }}>+{ablation?.all_features?.xgb_auc_delta}</td>
+                  <td style={{ color: "#187267", fontWeight: "700" }}>+{ablation?.all_features?.xgb_auc_delta}</td>
                 </tr>
               </tbody>
             </table>
@@ -1460,12 +1764,10 @@ function InsightsScreen({ metrics }) {
 
           <div className="insights-callout">
             <strong>Ablation Interpretation:</strong>
-            {metrics?.insights_notes?.terrain_importance ||
-              "Adding HAND produces a noticeable boost in discrimination, confirming that localized relative drainage height is more predictive of prolonged water stagnation than raw elevation alone."}
+            {metrics?.insights_notes?.terrain_importance}
           </div>
         </article>
 
-        {/* 4. FEATURE IMPORTANCE & SHAP VIEWER */}
         <article className="insight-section">
           <div className="insight-section-header">
             <h2>Feature Importance & SHAP Interpretability</h2>
@@ -1522,23 +1824,20 @@ function InsightsScreen({ metrics }) {
 
           <div className="insights-callout">
             <strong>Rainfall & NDVI Sensitivity Note:</strong>
-            {metrics?.insights_notes?.climate_ndvi_note ||
-              "Seasonal rainfall and NDVI exhibit minimal spatial variance across the adjoining valley districts of Lakhimpur and Dhemaji, resulting in lower relative importance compared to high-resolution topography."}
+            {metrics?.insights_notes?.climate_ndvi_note}
           </div>
         </article>
 
-        {/* 5. AHP MCDA PAIRWISE WEIGHTS */}
         <article className="insight-section">
           <div className="insight-section-header">
             <h2>AHP MCDA Analytical Hierarchy Process Benchmark</h2>
             <span className={`badge ${ahp?.consistent ? "badge-success" : "badge-warning"}`}>
-              Consistency Ratio CR = {ahp?.consistency_ratio} ({ahp?.consistent ? "CR < 0.1 Consistent" : "Inconsistent"})
+              Consistency Ratio CR = {ahp?.consistency_ratio} ({ahp?.consistent ? "Consistent" : "Inconsistent"})
             </span>
           </div>
 
           <p style={{ fontSize: "13px", color: "#4f6b76" }}>
-            The AHP baseline uses Saaty's pairwise comparison matrix evaluated with principal eigenvector weighting
-            across the 7 standard literature criteria:
+            The AHP baseline uses Saaty's pairwise comparison matrix evaluated with principal eigenvector weighting:
           </p>
 
           <div className="weight-list">
@@ -1558,73 +1857,70 @@ function InsightsScreen({ metrics }) {
   );
 }
 
-// ==========================================
-// SCREEN 5: ABOUT & SOURCES
-// ==========================================
 function AboutScreen() {
   return (
     <section className="screen about-screen">
       <div className="screen-intro">
         <div>
-          <p className="eyebrow">Project Documentation</p>
-          <h1>About & Data Sources</h1>
+          <p className="eyebrow">Project documentation</p>
+          <h1>About & sources</h1>
           <p>
-            An academic Web-GIS decision-support system evaluating flood susceptibility across Lakhimpur
-            and Dhemaji districts in Assam, India.
+            GeoAI Flood Risk is an academic geospatial decision-support dashboard for exploring flood
+            susceptibility in Lakhimpur and Dhemaji, Assam.
           </p>
         </div>
       </div>
-
       <div className="about-grid">
         <article>
-          <h2>Data Sources</h2>
+          <h2>Study inputs</h2>
           <p>
-            <b>Copernicus DEM (30m):</b> Global elevation & slope.<br />
-            <b>MERIT Hydro:</b> Height Above Nearest Drainage (HAND).<br />
-            <b>HydroRIVERS (v1.0):</b> Brahmaputra basin river network.<br />
-            <b>CHIRPS Monsoon Precipitation:</b> 0.05° rainfall.<br />
-            <b>Sentinel-2:</b> Cloud-masked seasonal NDVI composite.<br />
-            <b>ESA WorldCover:</b> 10m Land Use / Land Cover.<br />
-            <b>JRC Global Surface Water:</b> 1984–2021 water occurrence.
+            The project uses digital elevation, monsoon rainfall, river-proximity, HAND, NDVI, and
+            ESA WorldCover rasters, combined through Machine Learning (Random Forest, XGBoost) and
+            AHP MCDA.
           </p>
+          <a href={apiUrl("/layers/project_metrics.json")} target="_blank" rel="noreferrer">
+            Open project metrics →
+          </a>
         </article>
         <article>
-          <h2>Methodology</h2>
+          <h2>Map conventions</h2>
           <p>
-            The project pairs machine learning (Random Forest, XGBoost) with multi-criteria decision analysis (AHP MCDA).
-            Models are validated via Spatial CV, 20% held-out spatial block generalization, and temporal forecasting
-            from 2014–2022 to 2023–2026.
+            Continuous maps show original parameter variation. Risk maps classify that variation into
+            five relative classes. Hillshade is visual terrain context, not a flood-risk output.
           </p>
+          <a href="/method_comparison.html">Read method comparison →</a>
         </article>
         <article>
-          <h2>Responsible Use & Disclaimer</h2>
+          <h2>Responsible use</h2>
           <p>
-            Susceptibility assessment for planning support only. Not a flood forecast and not a prediction
-            of flood depth or timing. Built for regional planners and civil protection decision support.
+            This academic prototype communicates spatial patterns and should not be treated as an
+            official warning system or a substitute for local authority guidance.
           </p>
+          <a href="/paper_benchmark.html">View paper benchmark →</a>
         </article>
       </div>
     </section>
   );
 }
 
-// ==========================================
-// MAIN APP COMPONENT
-// ==========================================
 export default function App() {
   const [active, setActive] = useState("home");
   const [splash, setSplash] = useState(true);
   const [metrics, setMetrics] = useState(null);
 
   useEffect(() => {
-    const timer = setTimeout(() => setSplash(false), 1200);
+    const timer = setTimeout(() => setSplash(false), 1400);
     return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
     fetchMetrics()
       .then(setMetrics)
-      .catch((err) => console.warn("Could not load metrics:", err));
+      .catch(() =>
+        getLayerJson("project_metrics.json")
+          .then(setMetrics)
+          .catch(() => setMetrics(null))
+      );
   }, []);
 
   const navigate = (screen) => {
@@ -1635,7 +1931,8 @@ export default function App() {
   const screens = {
     home: <HomeScreen metrics={metrics} onNavigate={navigate} />,
     explorer: <ExplorerScreen metrics={metrics} />,
-    report: <AreaReportScreen />,
+    area_report: <AreaReportScreen />,
+    point_report: <PointReportScreen />,
     insights: <InsightsScreen metrics={metrics} />,
     about: <AboutScreen />,
   };
